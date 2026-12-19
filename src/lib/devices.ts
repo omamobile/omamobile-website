@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-export const REPO_URL = "https://github.com/derekross/omamobile";
+export const REPO_URL = "https://github.com/omamobile/omamobile";
 const REPO_DIR = resolve(process.env.OMAMOBILE_REPO ?? "../omarchy-mobile");
 const DOCS_DIR = "docs";
 

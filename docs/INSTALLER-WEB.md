@@ -1,6 +1,6 @@
 # The web installer on omamobile.org
 
-How the installer's web page ([derekross/omamobile-installer](https://github.com/derekross/omamobile-installer), `web/`) reaches the site at `/install/web/app/`, with the draft page `/install/web/` in front of it. Everything here is **off** as committed. Turning it on is the maintainer's decision, after the installer repository's go-live checklist (`docs/GO-LIVE.md` there).
+How the installer's web page ([omamobile/omamobile-installer](https://github.com/omamobile/omamobile-installer), `web/`) reaches the site at `/install/web/app/`, with the draft page `/install/web/` in front of it. Everything here is **off** as committed. Turning it on is the maintainer's decision, after the installer repository's go-live checklist (`docs/GO-LIVE.md` there).
 
 There are two independent pieces, and both must be on for the installer to reach a phone:
 
