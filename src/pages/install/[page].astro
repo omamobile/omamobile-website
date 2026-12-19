@@ -6,7 +6,7 @@
 // it off, as committed, getStaticPaths names no page and /install/web/ does
 // not exist on the site. The route is a parameter for that reason alone.
 //
-// The installer itself is a separate build, from derekross/omamobile-installer
+// The installer itself is a separate build, from omamobile/omamobile-installer
 // (`web/build.sh`, its web/dist directory), served at /install/web/app/: the
 // deploy fetches one tagged release's asset, checked against the SHA-256 in
 // installer-web.env (scripts/installer-web.sh). Before it can talk to a phone
@@ -24,7 +24,7 @@ export function getStaticPaths() {
   return INSTALLER_WEB_ON ? [{ params: { page: "web" } }] : [];
 }
 
-const INSTALLER_REPO = "https://github.com/derekross/omamobile-installer";
+const INSTALLER_REPO = "https://github.com/omamobile/omamobile-installer";
 const APP = "/install/web/app/";
 // The phones with a published release: the release server's own list
 // (the installer's DEVICES); named here by the device data's title
