@@ -1,6 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
-import { devices, subsystems, wanted, shared, inline, STATUS_TEXT, REPO_URL } from "../../lib/devices";
+import PhoneList from "../../components/PhoneList.astro";
+import { ordered, subsystems, wanted, shared, inline, STATUS_TEXT, REPO_URL } from "../../lib/devices";
 ---
 <Base title="Devices" description="Which phones run Omamobile, what works on each one, and the phones we'd like to support next.">
   <section class="wrap intro">
@@ -15,13 +16,18 @@ import { devices, subsystems, wanted, shared, inline, STATUS_TEXT, REPO_URL } fr
     </ul>
   </section>
 
-  <section class="wrap" aria-label="Status by device">
+  <!-- A table this wide can't be read on a phone: small screens get the list. -->
+  <section class="wrap small" aria-label="Phones">
+    <PhoneList />
+  </section>
+
+  <section class="wrap large" aria-label="Status by device">
     <div class="scroller" tabindex="0" role="region" aria-label="Status table, scrolls sideways">
       <table class="matrix">
         <thead>
           <tr>
             <th scope="col">Part</th>
-            {devices.map((d) => (
+            {ordered.map((d) => (
               <th scope="col"><a href={`/devices/${d.codename}`}>{d.title}</a><span>{d.soc}</span></th>
             ))}
           </tr>
@@ -30,7 +36,7 @@ import { devices, subsystems, wanted, shared, inline, STATUS_TEXT, REPO_URL } fr
           {subsystems.map((s) => (
             <tr>
               <th scope="row">{s}</th>
-              {devices.map((d) => {
+              {ordered.map((d) => {
                 const c = d.cells[s];
                 return (
                   <td>
@@ -46,7 +52,7 @@ import { devices, subsystems, wanted, shared, inline, STATUS_TEXT, REPO_URL } fr
   </section>
 
   {shared.items.length > 0 && (
-    <section class="wrap shared" aria-labelledby="shared">
+    <section class="wrap shared reveal" aria-labelledby="shared">
       <h2 id="shared">Shared hardware</h2>
       {shared.intro && <p set:html={inline(shared.intro)} />}
       <ul>
@@ -80,12 +86,18 @@ import { devices, subsystems, wanted, shared, inline, STATUS_TEXT, REPO_URL } fr
   .intro h1 { margin-bottom: 1rem; }
   .legend { list-style: none; padding: 0; margin: 1.5rem 0 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
 
-  .scroller { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+  .small { display: none; }
+  @media (max-width: 44rem) {
+    .small { display: block; }
+    .large { display: none; }
+  }
+
+  .scroller { overflow-x: auto; background: var(--surface); border-radius: var(--round); }
   .matrix { border-collapse: collapse; width: 100%; font-size: 0.9375rem; }
   .matrix th, .matrix td { padding: 0.6rem 1rem; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
-  .matrix thead th { position: sticky; top: 0; background: var(--surface); vertical-align: bottom; font-family: var(--font-mono); font-weight: 600; }
+  .matrix thead th { position: sticky; top: 0; background: var(--surface-2); vertical-align: bottom; font-family: var(--font-mono); font-weight: 600; }
   .matrix thead th span { display: block; font-weight: 400; font-size: 0.8125rem; color: var(--muted); }
-  .matrix tbody th { font-weight: 500; color: var(--text); position: sticky; left: 0; background: var(--bg); }
+  .matrix tbody th { font-weight: 500; color: var(--text); position: sticky; left: 0; background: var(--surface); }
   .matrix tbody tr:last-child > * { border-bottom: 0; }
 
   .shared { padding-top: clamp(3rem, 7vw, 5rem); }
@@ -95,11 +107,10 @@ import { devices, subsystems, wanted, shared, inline, STATUS_TEXT, REPO_URL } fr
   .shared li { margin: 0 0 0.75rem; font-size: 0.9375rem; }
   .wanted { padding-top: clamp(3rem, 7vw, 5rem); }
   .wanted h2 { margin-bottom: 1rem; }
-  .wanted ul { list-style: none; padding: 0; margin: 2rem 0 0; border-top: 1px solid var(--border); }
-  .wanted li { display: grid; grid-template-columns: minmax(12rem, 18rem) 1fr; gap: 0.5rem 2rem; padding: 1rem 0; border-bottom: 1px solid var(--border); }
+  .wanted ul { list-style: none; padding: 0; margin: 2rem 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: 1rem; }
+  .wanted li { background: var(--surface); border-radius: 1.25rem; padding: 1.4rem 1.5rem; min-width: 0; overflow-wrap: anywhere; }
   .wanted li p { margin: 0; font-size: 0.9375rem; }
-  .who { display: grid; }
-  .title { color: var(--text); font-weight: 500; }
+  .who { display: grid; margin-bottom: 0.75rem; }
+  .title { color: var(--text); font-family: var(--font-mono); font-weight: 700; font-size: 1.125rem; }
   .soc { color: var(--muted); font-size: 0.875rem; }
-  @media (max-width: 40rem) { .wanted li { grid-template-columns: 1fr; } }
 </style>

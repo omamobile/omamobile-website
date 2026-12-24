@@ -7,12 +7,14 @@
     "dev": "astro dev",
     "prebuild": "node scripts/fetch-news.mjs || echo 'news: fetch failed; building from the cache'",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/geist": "5.2.8",
     "@fontsource-variable/jetbrains-mono": "5.2.8",
-    "astro": "7.3.8",
-    "nostr-tools": "2.25.2"
+    "astro": "7.5.3",
+    "nostr-tools": "2.25.2",
+    "three": "0.187.0"
   }
 }
