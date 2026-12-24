@@ -55,8 +55,8 @@ export const STATUS_TEXT: Record<Status, string> = {
 };
 
 function splitRow(line: string): string[] {
-  // A table row; "|" inside backticks or links doesn't occur in DEVICES.md.
-  return line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+  // A table row. "\|" is a "|" inside a cell, as in GitHub's tables.
+  return line.trim().replace(/^\|/, "").replace(/(?<!\\)\|$/, "").split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, "|"));
 }
 
 function tables(section: string): string[][][] {
@@ -64,7 +64,7 @@ function tables(section: string): string[][][] {
   let cur: string[][] | null = null;
   for (const line of section.split("\n")) {
     if (line.trim().startsWith("|")) {
-      if (/^\|\s*-{3}/.test(line.trim())) continue;
+      if (/^\|\s*:?-{3}/.test(line.trim())) continue;
       (cur ??= []).push(splitRow(line));
     } else if (cur) {
       out.push(cur);
@@ -92,20 +92,21 @@ export function plain(md: string): string {
     .trim();
 }
 
-export function parseCell(text: string): Cell {
+// A status word the legend doesn't have throws, so a typo in DEVICES.md stops
+// the build instead of going live as "Not yet". `where` names the cell.
+export function parseCell(text: string, where = "a cell"): Cell {
   // "works (opt-in)" is its own term in DEVICES.md's legend: verified, and
   // off until the owner turns it on. It keeps "works"'s colour and weight,
   // and the label says opt-in, so the bracket isn't read as the detail.
   const m = text.match(/^\s*(works|testing|partial|WIP|built|boots|no|-)(?![A-Za-z])\s*(\(opt-in\))?\s*(?:\((.*)\))?\s*(.*)$/is);
-  if (!m) return { status: "no", label: text, detail: "" };
+  if (!m) throw new Error(`DEVICES.md, ${where}: "${text.slice(0, 60)}" doesn't start with a status from the legend`);
   const word = m[1];
   const label = m[2] ? `${word} (opt-in)` : word;
   const detail = [m[3], m[4]].filter(Boolean).join(" ").trim();
-  return { status: STATUS_WORDS[word.toLowerCase()] ?? "no", label, detail };
+  return { status: STATUS_WORDS[word.toLowerCase()], label, detail };
 }
 
-function load() {
-  const md = readFileSync(resolve(REPO_DIR, DOCS_DIR, "DEVICES.md"), "utf8");
+export function parseDevices(md: string) {
   const secs = sections(md);
 
   const [matrix] = tables(secs.get("Matrix") ?? "");
@@ -115,8 +116,9 @@ function load() {
     .slice(1)
     .filter((r) => !r[0].startsWith("*")) // the template row
     .map((r) => {
+      if (r.length !== header.length) throw new Error(`DEVICES.md, ${plain(r[1] ?? r[0])}: ${r.length} columns, the matrix has ${header.length}`);
       const cells: Record<string, Cell> = {};
-      subsystems.forEach((s, i) => (cells[s] = parseCell(r[3 + i] ?? "")));
+      subsystems.forEach((s, i) => (cells[s] = parseCell(r[3 + i], `${plain(r[1])}, ${s}`)));
       return { name: r[0], title: plain(r[0].replace(/\(.*\)/, "")), codename: plain(r[1]), soc: plain(r[2]), cells };
     });
 
@@ -125,7 +127,7 @@ function load() {
     if (!m) continue;
     const dev = devices.find((d) => d.codename === m[1]);
     const [t] = tables(body);
-    if (dev && t) dev.detail = t.slice(1).map((r) => ({ name: r[0], cell: parseCell(r[1]), notes: r[2] ?? "", plan: r[3] ?? "" }));
+    if (dev && t) dev.detail = t.slice(1).map((r) => ({ name: r[0], cell: parseCell(r[1] ?? "", `${m[1]} in detail, ${r[0]}`), notes: r[2] ?? "", plan: r[3] ?? "" }));
   }
 
   // "Shared hardware": an intro paragraph, then one "- " line per family.
@@ -142,7 +144,9 @@ function load() {
   return { devices, subsystems, wanted, shared };
 }
 
-export const { devices, subsystems, wanted, shared } = load();
+export const { devices, subsystems, wanted, shared } = parseDevices(
+  readFileSync(resolve(REPO_DIR, DOCS_DIR, "DEVICES.md"), "utf8"),
+);
 export const reference = devices[0];
 
 // Wanted phones that no port covers yet ("Pixel 8, 8 Pro, 8a" lists three codenames).
@@ -173,6 +177,17 @@ export function parts(d: Device): { name: string; cell: Cell }[] {
 
 export function countStatus(d: Device, ...status: Status[]): number {
   return parts(d).filter((p) => status.includes(p.cell.status)).length;
+}
+
+// The one place a score is made, so every page shows the same numbers. Only
+// "works" counts towards the score; partial and testing are named beside it.
+export function score(d: Device): { works: string; more: string } {
+  const more = (["partial", "testing"] as const)
+    .map((s) => ({ s, n: countStatus(d, s) }))
+    .filter(({ n }) => n > 0)
+    .map(({ s, n }) => `${n} ${s}`)
+    .join(" · ");
+  return { works: `${countStatus(d, "works")} of ${parts(d).length} parts work`, more };
 }
 
 // Every device, furthest along first: a working part counts 3, a part in

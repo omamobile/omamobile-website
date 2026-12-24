@@ -1,13 +1,13 @@
 ---
 import Base from "../../layouts/Base.astro";
-import { devices, subsystems, inline, STATUS_TEXT, REPO_URL, type Device } from "../../lib/devices";
+import { devices, subsystems, inline, score, STATUS_TEXT, REPO_URL, type Device } from "../../lib/devices";
 
 export function getStaticPaths() {
   return devices.map((d) => ({ params: { codename: d.codename }, props: { device: d } }));
 }
 const { device } = Astro.props as { device: Device };
 const rows = device.detail ?? subsystems.map((s) => ({ name: s, cell: device.cells[s], notes: "", plan: "" }));
-const counts = rows.reduce<Record<string, number>>((n, r) => ((n[r.cell.status] = (n[r.cell.status] ?? 0) + 1), n), {});
+const { works, more } = score(device);
 ---
 <Base title={device.title} description={`What works on the ${device.title} (${device.codename}) with Omamobile.`}>
   <section class="wrap intro">
@@ -15,7 +15,7 @@ const counts = rows.reduce<Record<string, number>>((n, r) => ((n[r.cell.status] 
     <h1>{device.title}</h1>
     <p class="meta">{device.codename}, {device.soc}</p>
     <p>
-      {`${counts.works ?? 0} of ${rows.length} parts work. `}
+      {`${works}${more && ` (${more.replace(" · ", ", ")})`}. `}
       {device.detail
         ? "Each row links to the plan with the notes behind it."
         : "This is a community port in progress; its notes are linked from the project's device list."}

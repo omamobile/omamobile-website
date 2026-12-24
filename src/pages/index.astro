@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
-import { byProgress, parts, countStatus, STATUS_TEXT, REPO_URL } from "../lib/devices";
+import PhoneList from "../components/PhoneList.astro";
+import { REPO_URL } from "../lib/devices";
 
 // Screenshots from one session with made-up demo data. The Wi-Fi network
 // name, phone numbers, a conference badge and an album cover are blurred
@@ -92,24 +93,13 @@ const shots = [
       <p>
         See which phones it runs on and how far each port has come. Each dot is one part of the phone:
         <span class="key"><span class="dot s-works"></span>works</span>
-        <span class="key"><span class="dot s-testing"></span>testing</span>
+        <span class="key"><span class="dot s-testing"></span>partial or testing</span>
         <span class="key"><span class="dot s-wip"></span>in progress</span>
         <span class="key"><span class="dot s-no"></span>not yet</span>.
         Each phone's page has the status of every part and the notes behind it.
       </p>
     </div>
-    <ul class="phones">
-      {byProgress.map((d) => (
-        <li>
-          <a class="name" href={`/devices/${d.codename}`}>{d.title}</a>
-          <span class="soc">{d.soc}</span>
-          <span class="dots" role="img" aria-label={`${countStatus(d, "works")} of ${parts(d).length} parts work`}>
-            {parts(d).map((p) => <span class={`dot s-${p.cell.status}`} title={`${p.name}: ${STATUS_TEXT[p.cell.status]}`}></span>)}
-          </span>
-          <span class="count">{countStatus(d, "works")} of {parts(d).length} parts work</span>
-        </li>
-      ))}
-    </ul>
+    <PhoneList />
     <div class="actions">
       <a class="button" href="/devices">Compare every phone</a>
     </div>
@@ -254,27 +244,11 @@ const shots = [
   .how dt { font-family: var(--font-mono); font-weight: 600; color: var(--text); margin-bottom: 0.5rem; }
   .how dd { margin: 0; }
 
-  .dots { display: flex; flex-wrap: wrap; gap: 4px; }
-  .dot { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: currentColor; flex: none; }
-  .dot.s-no, .dot.s-none { background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; }
   .key { display: inline-flex; align-items: center; gap: 0.35em; margin-inline: 0.35em 0.15em; white-space: nowrap; }
   .key .dot { width: 0.55rem; height: 0.55rem; }
-
-  .phones { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
-  .phones li {
-    display: grid; grid-template-columns: minmax(0, 10rem) minmax(0, 13rem) minmax(0, 1fr) auto; gap: 1rem; align-items: center;
-    padding: 0.75rem 0; border-bottom: 1px solid var(--border);
-  }
-  .phones .name { font-weight: 500; }
-  .soc { color: var(--muted); font-size: 0.9375rem; }
-  .count { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--muted); white-space: nowrap; }
 
   @media (max-width: 52rem) {
     .hero { grid-template-columns: 1fr; }
     .phone { width: min(80%, 18rem); }
-    .phones li { grid-template-columns: minmax(0, 1fr) auto; gap: 0.35rem 1rem; }
-    .phones .soc { grid-column: 1 / -1; grid-row: 2; }
-    .phones .dots { grid-column: 1 / -1; grid-row: 3; }
-    .phones .count { grid-column: 2; grid-row: 1; }
   }
 </style>

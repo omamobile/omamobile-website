@@ -1,0 +1,39 @@
+---
+// Every phone, furthest along first: a dot per part, the score, and what's in testing.
+import { byProgress, parts, score, STATUS_TEXT } from "../lib/devices";
+---
+<ul class="phones">
+  {byProgress.map((d) => {
+    const { works, more } = score(d);
+    return (
+      <li>
+        <a class="name" href={`/devices/${d.codename}`}>{d.title}</a>
+        <span class="soc">{d.soc}</span>
+        <span class="dots" aria-hidden="true">
+          {parts(d).map((p) => <span class={`dot s-${p.cell.status}`} title={`${p.name}: ${STATUS_TEXT[p.cell.status]}`}></span>)}
+        </span>
+        <span class="count">{works}{more && <>{" "}<span class="more">{more}</span></>}</span>
+      </li>
+    );
+  })}
+</ul>
+
+<style>
+  .phones { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
+  .phones li {
+    display: grid; grid-template-columns: minmax(0, 10rem) minmax(0, 13rem) minmax(0, 1fr) auto; gap: 1rem; align-items: center;
+    padding: 0.75rem 0; border-bottom: 1px solid var(--border);
+  }
+  .name { font-weight: 500; }
+  .soc { color: var(--muted); font-size: 0.9375rem; }
+  .dots { display: flex; flex-wrap: wrap; gap: 4px; }
+  .count { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--muted); white-space: nowrap; text-align: right; }
+  .more { display: block; color: var(--partial); }
+
+  @media (max-width: 52rem) {
+    .phones li { grid-template-columns: minmax(0, 1fr) auto; gap: 0.35rem 1rem; }
+    .soc { grid-column: 1; grid-row: 2; }
+    .dots { grid-column: 1 / -1; grid-row: 3; }
+    .count { grid-column: 2; grid-row: 1 / span 2; }
+  }
+</style>

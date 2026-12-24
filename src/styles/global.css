@@ -75,6 +75,8 @@ img { max-width: 100%; height: auto; display: block; }
 
 .status { font-family: var(--font-mono); font-size: 0.875rem; white-space: nowrap; display: inline-flex; align-items: center; gap: 0.45em; }
 .status::before { content: ""; width: 0.55em; height: 0.55em; border-radius: 50%; background: currentColor; flex: none; }
+.dot { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: currentColor; flex: none; }
+.dot.s-no, .dot.s-none { background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; }
 .s-works { color: var(--works); }
 .s-partial, .s-testing { color: var(--partial); }
 .s-wip, .s-built, .s-boots { color: var(--wip); }
