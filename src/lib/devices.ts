@@ -190,9 +190,17 @@ export function score(d: Device): { works: string; more: string } {
   return { works: `${countStatus(d, "works")} of ${parts(d).length} parts work`, more };
 }
 
-// Every device, furthest along first: a working part counts 3, a part in
-// testing or partial 2, one in progress (WIP, built, boots) 1. Ties keep the
-// order of DEVICES.md.
+// Every device, grouped by brand, furthest along first. "Furthest along" is the
+// number of working parts, and then progress: a working part counts 3, a part in
+// testing or partial 2, one in progress (WIP, built, boots) 1. The brand whose
+// best phone is furthest along leads. Ties keep the order of DEVICES.md.
 const WEIGHT: Record<Status, number> = { works: 3, testing: 2, partial: 2, wip: 1, built: 1, boots: 1, no: 0, none: 0 };
-export const progress = (d: Device) => parts(d).reduce((n, p) => n + WEIGHT[p.cell.status], 0);
-export const byProgress = [...devices].sort((a, b) => progress(b) - progress(a));
+const progress = (d: Device) => parts(d).reduce((n, p) => n + WEIGHT[p.cell.status], 0);
+const brand = (d: Device) => d.title.split(" ")[0]; // "Pixel 7 Pro" is a Pixel, "Samsung Galaxy S20 FE" a Samsung
+
+export function byBrand(list: Device[]): Device[] {
+  const best = [...list].sort((a, b) => countStatus(b, "works") - countStatus(a, "works") || progress(b) - progress(a));
+  const brands = [...new Set(best.map(brand))];
+  return brands.flatMap((name) => best.filter((d) => brand(d) === name));
+}
+export const ordered = byBrand(devices);

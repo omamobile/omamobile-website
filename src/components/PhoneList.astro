@@ -1,9 +1,9 @@
 ---
-// Every phone, furthest along first: a dot per part, the score, and what's in testing.
-import { byProgress, parts, score, STATUS_TEXT } from "../lib/devices";
+// Every phone, by brand and then furthest along first: a dot per part, the score, and what's in testing.
+import { ordered, parts, score, STATUS_TEXT } from "../lib/devices";
 ---
 <ul class="phones">
-  {byProgress.map((d) => {
+  {ordered.map((d) => {
     const { works, more } = score(d);
     return (
       <li>

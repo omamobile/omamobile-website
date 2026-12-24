@@ -1,6 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
-import { devices, subsystems, wanted, shared, inline, STATUS_TEXT, REPO_URL } from "../../lib/devices";
+import PhoneList from "../../components/PhoneList.astro";
+import { ordered, subsystems, wanted, shared, inline, STATUS_TEXT, REPO_URL } from "../../lib/devices";
 ---
 <Base title="Devices" description="Which phones run Omamobile, what works on each one, and the phones we'd like to support next.">
   <section class="wrap intro">
@@ -15,13 +16,18 @@ import { devices, subsystems, wanted, shared, inline, STATUS_TEXT, REPO_URL } fr
     </ul>
   </section>
 
-  <section class="wrap" aria-label="Status by device">
+  <!-- A table this wide can't be read on a phone: small screens get the list. -->
+  <section class="wrap small" aria-label="Phones">
+    <PhoneList />
+  </section>
+
+  <section class="wrap large" aria-label="Status by device">
     <div class="scroller" tabindex="0" role="region" aria-label="Status table, scrolls sideways">
       <table class="matrix">
         <thead>
           <tr>
             <th scope="col">Part</th>
-            {devices.map((d) => (
+            {ordered.map((d) => (
               <th scope="col"><a href={`/devices/${d.codename}`}>{d.title}</a><span>{d.soc}</span></th>
             ))}
           </tr>
@@ -30,7 +36,7 @@ import { devices, subsystems, wanted, shared, inline, STATUS_TEXT, REPO_URL } fr
           {subsystems.map((s) => (
             <tr>
               <th scope="row">{s}</th>
-              {devices.map((d) => {
+              {ordered.map((d) => {
                 const c = d.cells[s];
                 return (
                   <td>
@@ -79,6 +85,12 @@ import { devices, subsystems, wanted, shared, inline, STATUS_TEXT, REPO_URL } fr
   .intro { padding-block: clamp(3rem, 7vw, 4.5rem) 2rem; }
   .intro h1 { margin-bottom: 1rem; }
   .legend { list-style: none; padding: 0; margin: 1.5rem 0 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+
+  .small { display: none; }
+  @media (max-width: 44rem) {
+    .small { display: block; }
+    .large { display: none; }
+  }
 
   .scroller { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); }
   .matrix { border-collapse: collapse; width: 100%; font-size: 0.9375rem; }
