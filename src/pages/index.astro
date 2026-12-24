@@ -2,6 +2,7 @@
 import Base from "../layouts/Base.astro";
 import PhoneList from "../components/PhoneList.astro";
 import { REPO_URL } from "../lib/devices";
+import themes from "../lib/themes.json";
 
 // Screenshots from one session with made-up demo data. The Wi-Fi network
 // name, phone numbers, a conference badge and an album cover are blurred
@@ -26,47 +27,142 @@ const shots = [
   { file: "18-ai-agent-2", caption: "The AI agent you pick at first login.", alt: "A terminal running an AI coding agent, with the on-screen keyboard's terminal keys: Esc, Tab, Ctrl, Alt and the arrows." },
   { file: "19-voice", caption: "Voice typing, transcribed on the phone.", alt: "Voice typing over a terminal agent: a recording panel at 0:03, turning speech into text, above the on-screen keyboard with the Mic key lit." },
 ];
+const themeName = (t: string) => t.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
+
+const features = [
+  { icon: "M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z", text: "Lock screen, notifications and fingerprint" },
+  { icon: "M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z", text: "Home screens with widgets" },
+  { icon: "M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4", text: "Quick settings, a swipe away" },
+  { icon: "M4 5h16v11H9l-5 4z", text: "Messages, calls and contacts" },
+  { icon: "M4 8h4l2-3h4l2 3h4v11H4zM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z", text: "Camera with Night mode and HDR" },
+  { icon: "M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v4", text: "Voice typing that stays on the phone" },
+];
+const trio = [
+  { file: "07-widgets", title: "Make your own widgets", text: "Pick one, or describe it and let AI build it.", alt: "The Add a widget sheet, with a button to create a widget with AI." },
+  { file: "08-messages", title: "It's still a phone", text: "Messages, a dialer, recent calls and contacts.", alt: "The messages app with a list of six conversations." },
+  { file: "17-app-drawer-2", title: "Every app, with search", text: "Your Linux apps in a drawer that fits your thumb.", alt: "The app drawer in a four-column grid, with a search bar." },
+];
+const pic = (file: string) => `/gallery/${file}.webp`;
 ---
-<Base>
-  <section class="hero wrap">
-    <div class="pitch">
-      <h1>Omarchy, on your phone.</h1>
-      <p class="lede">
-        Omamobile runs native Omarchy on phones: Arch Linux ARM, Hyprland and Omarchy's own apps,
-        on a mainline Linux kernel, with no Android underneath.
-      </p>
-      <div class="actions">
-        <a class="button primary" href="/devices">Install it</a>
-        <a class="button" href="#look">Take a look</a>
+<Base wide>
+  <!-- The 3D phone (src/scripts/story.ts) is drawn in .stage, pinned behind the
+       steps. Without WebGL, or with reduced motion, the steps show pictures. -->
+  <section class="story" aria-label="A tour of Omamobile">
+    <div class="stage"></div>
+    <div class="steps">
+      <div class="step hero">
+        <div class="wrap">
+          <div class="pitch">
+            <h1>Omarchy, on <span class="mark-under">your phone.<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 13C70 4 190 3 296 11" /></svg></span></h1>
+            <p class="lede">
+              Native Omarchy: Arch Linux ARM, Hyprland and Omarchy's own apps, on a mainline Linux kernel,
+              with no Android underneath.
+            </p>
+            <div class="actions">
+              <a class="button primary" href="/devices">Install it</a>
+              <a class="button" href="#tour">Take a look</a>
+            </div>
+          </div>
+          <figure class="cluster">
+            <img class="frame side" src={pic("04-home-1")} width="720" height="1560" alt="" />
+            <img class="frame side" src={pic("13-camera")} width="720" height="1560" alt="" />
+            <img class="frame main" src={pic("01-lock-glance")} width="720" height="1560" fetchpriority="high"
+              alt="The Omamobile lock screen: the time, the date and the weather, with three notifications." />
+          </figure>
+        </div>
+      </div>
+
+      <div class="step" id="tour">
+        <div class="wrap">
+          <div class="copy">
+            <p class="eyebrow">Unlock</p>
+            <h2>Wake it. Touch it. You're home.</h2>
+            <p>The time, the weather and your notifications at a glance. A fingerprint or a PIN, and you're on your home screen with your widgets.</p>
+          </div>
+          <img class="frame still" src={pic("02-pin")} width="720" height="1560" loading="lazy" alt="The PIN pad over the wallpaper, with a fingerprint prompt below it." />
+        </div>
+      </div>
+
+      <div class="step right">
+        <div class="wrap">
+          <div class="copy">
+            <p class="eyebrow">Themes</p>
+            <h2>One theme, the whole phone.</h2>
+            <p>Pick a theme and the colours and the wallpaper change everywhere. These are Omarchy's own. Try one on this page:</p>
+            <ul class="swatches" aria-label="Themes">
+              {themes.map((t) => (
+                <li><button type="button" data-theme={t} data-set-theme={t} aria-label={themeName(t)} title={themeName(t)}><span></span></button></li>
+              ))}
+            </ul>
+          </div>
+          <img class="frame still" src={pic("14-theme-picker")} width="720" height="1560" loading="lazy" alt="The theme picker over the home screen, showing the Retro 82 theme." />
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="wrap">
+          <div class="copy">
+            <p class="eyebrow">Terminal</p>
+            <h2>An AI agent in your pocket.</h2>
+            <p>A real terminal with Esc, Tab, Ctrl, Alt and the arrows on the keyboard, and the AI agent you pick at first login. Type to it, or talk: speech becomes text on the phone.</p>
+          </div>
+          <img class="frame still" src={pic("18-ai-agent-2")} width="720" height="1560" loading="lazy" alt="A terminal running an AI coding agent, with the on-screen keyboard's terminal keys." />
+        </div>
+      </div>
+
+      <div class="step right last">
+        <div class="wrap">
+          <div class="copy">
+            <p class="eyebrow">Under the glass</p>
+            <h2>Linux, all the way down.</h2>
+            <ol class="layers">
+              <li><b>Omarchy</b> a shell made for touch, and Omarchy's apps</li>
+              <li class="l1"><b>Hyprland</b> the same compositor as on your laptop</li>
+              <li class="l2"><b>Arch Linux ARM</b> packages, straight from pacman</li>
+              <li class="l3"><b>Mainline Linux</b> with our own drivers for the hardware</li>
+            </ol>
+          </div>
+          <img class="frame still" src={pic("05-home-2")} width="720" height="1560" loading="lazy" alt="A home screen with a media player, a pixel-art animation and a pixel-art pet widget." />
+        </div>
       </div>
     </div>
-    <figure class="phone">
-      <img
-        class="frame"
-        src="/gallery/01-lock-glance.webp"
-        width="720"
-        height="1560"
-        alt="The Omamobile lock screen: the time, the date and the weather, with three notifications."
-        fetchpriority="high"
-      />
-    </figure>
   </section>
 
-  <section class="wrap block" aria-labelledby="look">
-    <div class="head">
-      <h2 id="look">Omarchy, made for your hand</h2>
-      <p>
-        The same Omarchy you run on a laptop, with a shell made for a touchscreen: a lock screen and notifications,
-        home screens with widgets, quick settings, messages, calls and contacts, a camera, themes that change the
-        whole phone, voice typing that stays on the phone, and a terminal with the AI agent you pick at first login.
-      </p>
+  <div class="wrap stack">
+    <section class="panel feature reveal" aria-labelledby="look">
+      <div class="peek"><img class="frame" src={pic("03-shade")} width="720" height="1560" loading="lazy" alt="Quick settings for Wi-Fi, Bluetooth, Do not disturb and the torch, a brightness slider, and five notifications." /></div>
+      <div class="say">
+        <p class="eyebrow">Everyday</p>
+        <h2 id="look">Omarchy, made for your hand</h2>
+        <p>The same Omarchy you run on a laptop, with a shell made for a touchscreen.</p>
+      </div>
+      <ul class="features">
+        {features.map((f) => <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d={f.icon} /></svg>{f.text}</li>)}
+      </ul>
+    </section>
+
+    <section class="trio" aria-label="More of the phone">
+      {trio.map((t) => (
+        <div class="panel card reveal">
+          <h3>{t.title}</h3>
+          <p>{t.text}</p>
+          <div class="peek"><img class="frame" src={pic(t.file)} width="720" height="1560" loading="lazy" alt={t.alt} /></div>
+        </div>
+      ))}
+    </section>
+  </div>
+
+  <section class="reel reveal" aria-labelledby="reel">
+    <div class="wrap reel-head">
+      <h2 id="reel">Every screen</h2>
+      <p>Real screenshots from a Pixel 7 Pro, with made-up demo data. Tap one to enlarge it.</p>
     </div>
     <ul class="gallery">
       {shots.map((s, i) => (
         <li>
           <figure>
             <button type="button" class="shot" data-index={i} aria-label={`Enlarge: ${s.caption}`}>
-              <img class="frame" src={`/gallery/${s.file}.webp`} width="720" height="1560" alt={s.alt} loading="lazy" decoding="async" />
+              <img class="frame" src={pic(s.file)} width="720" height="1560" alt={s.alt} loading="lazy" decoding="async" />
             </button>
             <figcaption>{s.caption}</figcaption>
           </figure>
@@ -87,65 +183,121 @@ const shots = [
     </dialog>
   </section>
 
-  <section class="wrap block" aria-labelledby="phones">
-    <div class="head">
-      <h2 id="phones">Phones</h2>
-      <p>
-        See which phones it runs on and how far each port has come. Each dot is one part of the phone:
-        <span class="key"><span class="dot s-works"></span>works</span>
-        <span class="key"><span class="dot s-testing"></span>partial or testing</span>
-        <span class="key"><span class="dot s-wip"></span>in progress</span>
-        <span class="key"><span class="dot s-no"></span>not yet</span>.
-        Each phone's page has the status of every part and the notes behind it.
-      </p>
-    </div>
-    <PhoneList />
-    <div class="actions">
-      <a class="button" href="/devices">Compare every phone</a>
-    </div>
-  </section>
+  <div class="wrap stack">
+    <section class="ports" aria-labelledby="phones">
+      <div class="head reveal">
+        <p class="eyebrow">Phones</p>
+        <h2 id="phones">How far each phone has come</h2>
+        <p>
+          Each dot is one part of the phone:
+          <span class="key"><span class="dot s-works"></span>works</span>
+          <span class="key"><span class="dot s-testing"></span>partial or testing</span>
+          <span class="key"><span class="dot s-wip"></span>in progress</span>
+          <span class="key"><span class="dot s-no"></span>not yet</span>
+        </p>
+      </div>
+      <PhoneList />
+      <div class="actions"><a class="button" href="/devices">Compare every phone</a></div>
+    </section>
 
-  <section class="wrap block" aria-labelledby="how">
-    <h2 id="how">How it fits together</h2>
-    <dl class="how">
-      <div>
-        <dt>A mainline kernel</dt>
-        <dd>
-          Our own drivers for the display, touch, cameras, audio and the rest, written against upstream Linux and
-          published in <a href="https://github.com/omamobile/linux-omamobile">linux-omamobile</a>.
-        </dd>
+    <section aria-labelledby="how">
+      <div class="head reveal">
+        <p class="eyebrow">Under the hood</p>
+        <h2 id="how">How it fits together</h2>
       </div>
-      <div>
-        <dt>Your way back stays</dt>
-        <dd>
-          Installing writes only the phone's second boot slot and its user data. Stock Android stays on the other
-          slot as your way back.
-        </dd>
-      </div>
-      <div>
-        <dt>Omarchy, updated like Omarchy</dt>
-        <dd>
-          <code>omarchy update</code> runs Omarchy's own update on the phone, with the phone's safeguards. The
-          phone's own packages are signed, and will ship from their own repository beside Omarchy's.
-        </dd>
-      </div>
-    </dl>
-  </section>
+      <dl class="how">
+        <div class="panel reveal">
+          <dt>A mainline kernel</dt>
+          <dd>
+            Our own drivers for the display, touch, cameras, audio and the rest, written against upstream Linux and
+            published in <a href="https://github.com/omamobile/linux-omamobile">linux-omamobile</a>.
+          </dd>
+        </div>
+        <div class="panel reveal">
+          <dt>Your way back stays</dt>
+          <dd>
+            Installing writes only the phone's second boot slot and its user data. Stock Android stays on the other
+            slot as your way back.
+          </dd>
+        </div>
+        <div class="panel reveal">
+          <dt>Omarchy, updated like Omarchy</dt>
+          <dd>
+            <code>omarchy update</code> runs Omarchy's own update on the phone, with the phone's safeguards. The
+            phone's own packages are signed, and will ship from their own repository beside Omarchy's.
+          </dd>
+        </div>
+      </dl>
+    </section>
 
-  <section class="wrap block" aria-labelledby="ports">
-    <div class="head">
-      <h2 id="ports">Bring it to your phone</h2>
-      <p>
-        The wanted list names more phones, each with a starting point. The safety model comes first: stock stays on
-        its own slot, and only our slot and the user data are ever written.
-      </p>
-    </div>
-    <div class="actions">
-      <a class="button" href="/devices#wanted">See the wanted list</a>
-      <a class="button" href={`${REPO_URL}/blob/main/CONTRIBUTING.md`}>Read the contributor guide</a>
-    </div>
-  </section>
+    <section class="band reveal" aria-labelledby="ports">
+      <img class="frame" src={pic("15-theme")} width="720" height="1560" loading="lazy" alt="" />
+      <div>
+        <h2 id="ports">Bring it to <span class="mark-under">your phone.<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 13C70 4 190 3 296 11" /></svg></span></h2>
+        <p>
+          The wanted list names more phones, each with a starting point. The safety model comes first: stock stays on
+          its own slot, and only our slot and the user data are ever written.
+        </p>
+        <div class="actions">
+          <a class="button solid" href="/devices#wanted">See the wanted list</a>
+          <a class="button" href={`${REPO_URL}/blob/main/CONTRIBUTING.md`}>Read the contributor guide</a>
+        </div>
+      </div>
+    </section>
+  </div>
 </Base>
+
+<script>
+  // The 3D phone: only with WebGL and without reduced motion, and not on a phone
+  // on its side, which is too short for the pinned scene. The page starts with
+  // its screenshots. The scene takes over once everything has loaded, and only
+  // near the top, so nothing jumps while someone reads. If it fails, or the
+  // browser drops WebGL, the screenshots stay or come back.
+  const story = document.querySelector<HTMLElement>(".story")!;
+  const fits = matchMedia("(prefers-reduced-motion: no-preference) and (min-height: 30rem)");
+  const webgl = () => {
+    try { return !!document.createElement("canvas").getContext("webgl2"); } catch { return false; }
+  };
+  let show: ((on: boolean) => void) | null = null, gl: boolean | null = null, asked = false, on = false, lost = false;
+  function decide() {
+    const want = !lost && fits.matches && (on || scrollY < innerHeight * 0.4);
+    if (want && !asked && (gl ??= webgl())) {
+      asked = true;
+      import("../scripts/story")
+        .then((m) => m.start(story, () => { lost = true; decide(); }))
+        .then((s) => { show = s; decide(); })
+        .catch((err) => { console.error(err); story.querySelector("canvas")?.remove(); });
+    }
+    if (show && want !== on) {
+      // Leaving the scene shortens the page: stay at the step being read, or
+      // keep whatever is below the story where it was
+      const at = [...story.querySelectorAll(".step")].findLast((s) => s.getBoundingClientRect().top < innerHeight * 0.6);
+      const inside = story.getBoundingClientRect().bottom > innerHeight * 0.3;
+      const below = story.nextElementSibling!, y = below.getBoundingClientRect().top;
+      show((on = want));
+      if (!on && inside) at?.scrollIntoView();
+      else if (!on) scrollBy(0, below.getBoundingClientRect().top - y);
+    }
+  }
+  decide();
+  fits.addEventListener("change", decide);
+  addEventListener("beforeprint", () => { if (on) show!(false); });
+  addEventListener("afterprint", () => { if (on) show!(true); });
+  addEventListener("scroll", () => { if (!on && !lost) decide(); }, { passive: true });
+
+  // The swatches set the site's theme, as the footer's picker does
+  const picker = document.getElementById("theme-picker") as HTMLSelectElement;
+  const swatches = document.querySelectorAll<HTMLButtonElement>("[data-set-theme]");
+  const mark = () => swatches.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.setTheme === (document.documentElement.dataset.theme || "tokyo-night"))));
+  swatches.forEach((b) =>
+    b.addEventListener("click", () => {
+      picker.value = b.dataset.setTheme!;
+      picker.dispatchEvent(new Event("change"));
+    }),
+  );
+  picker.addEventListener("change", () => queueMicrotask(mark));
+  mark();
+</script>
 
 <script>
   // Lightbox: a screenshot opens enlarged in a modal <dialog>; the arrow keys
@@ -188,67 +340,180 @@ const shots = [
 </script>
 
 <style>
-  .hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-    gap: clamp(2rem, 6vw, 5rem);
-    align-items: center;
-    padding-block: clamp(3rem, 8vw, 6rem) clamp(2rem, 5vw, 4rem);
-  }
-  .lede { font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem); color: var(--text-2); max-width: 40ch; }
-  h1 { margin-bottom: 1.5rem; max-width: 12ch; }
+  /* ---- the story: a pinned 3D phone, and the copy scrolling over it ---- */
+  .story { position: relative; }
+  .stage { display: none; }
   .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
 
-  /* One phone frame for the hero, the gallery and the lightbox: an inner
-     margin of the page's deep background, a thin outline, the whole
-     screenshot at its own aspect ratio. --bezel scales with the frame. */
+  .hero .wrap { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 2rem; align-items: center; width: 100%; }
+  .hero { display: grid; align-items: center; min-height: calc(100svh - 4.5rem); padding-block: 2rem; }
+  h1 { font-size: clamp(2.6rem, 1.1rem + 4.2vw, 5rem); line-height: 1.04; margin-bottom: 1.5rem; }
+  .lede { font-size: clamp(1.0625rem, 1rem + 0.5vw, 1.3125rem); color: var(--text-2); max-width: 34ch; margin: 0; }
+
+  .mark-under { position: relative; display: inline-block; white-space: nowrap; }
+  .mark-under svg { position: absolute; left: 0; bottom: -0.16em; width: 100%; height: 0.24em; overflow: visible; }
+  .mark-under path {
+    fill: none; stroke: var(--accent); stroke-width: 7; stroke-linecap: round; vector-effect: non-scaling-stroke;
+  }
+  .mark-under svg { animation: draw 0.9s 0.5s cubic-bezier(0.6, 0, 0.2, 1) backwards; }
+  @keyframes draw { from { clip-path: inset(-1rem 100% -1rem -1rem); } to { clip-path: inset(-1rem -1rem -1rem -1rem); } }
+
+  .cluster { margin: 0; position: relative; display: grid; place-items: center; transition: opacity 0.5s; }
+  .cluster .main { width: min(62%, 19rem); --bezel: 11px; transform: rotate(7deg); position: relative; box-shadow: 0 2rem 4rem -1rem rgb(0 0 0 / 0.5); }
+  .cluster .side { position: absolute; width: min(40%, 12rem); --bezel: 7px; }
+  .cluster .side:nth-child(1) { transform: translate(-72%, -8%) rotate(-9deg); }
+  .cluster .side:nth-child(2) { transform: translate(78%, 10%) rotate(15deg); }
+
+  .step:not(.hero) { padding-block: 1rem; }
+  .step:not(.hero) .wrap { display: grid; grid-template-columns: 1fr 14rem; gap: 2rem; align-items: center; }
+  .copy {
+    background: color-mix(in srgb, var(--surface) 86%, transparent); border: 1px solid var(--border);
+    border-radius: var(--round); padding: clamp(1.25rem, 3vw, 2.25rem); backdrop-filter: blur(14px);
+  }
+  .copy h2 { font-size: clamp(1.6rem, 1.1rem + 2vw, 2.6rem); margin-bottom: 0.9rem; }
+  .copy p:last-child { margin: 0; }
+
+  .is-3d { touch-action: pan-y pinch-zoom; }
+  .is-3d .stage { display: block; position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
+  .is-3d .stage :global(canvas) { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 0.6s; }
+  .is-ready .stage :global(canvas) { opacity: 1; }
+  .is-3d #tour { scroll-margin-top: -6rem; } /* start with the step fully in */
+  .is-3d .steps { position: relative; margin-top: -100vh; margin-top: -100svh; }
+  .is-ready .cluster { opacity: 0; pointer-events: none; }
+  .is-3d .still { display: none; }
+  .is-3d .step:not(.hero) { min-height: 165vh; min-height: 165svh; display: flex; align-items: flex-end; padding: 0; position: relative; }
+  .is-3d .step:not(.hero) .wrap { display: block; width: 100%; position: sticky; bottom: clamp(1rem, 16svh, 9rem); }
+  .is-3d .step.last { min-height: 185svh; }
+  .is-3d .copy { width: min(100%, 29rem); }
+  .is-3d .right .copy { margin-left: auto; }
+
+  .swatches { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.1rem 0 0; padding: 0; }
+  .swatches button {
+    width: 2.5rem; height: 2.5rem; padding: 0; border-radius: 50%; border: 1px solid var(--border-strong); cursor: pointer;
+    background: linear-gradient(135deg, var(--bg) 50%, var(--accent) 50%); display: grid; place-items: center; transition: transform 0.2s;
+  }
+  /* A swatch carries its own theme: its rings take the page's colours. */
+  .swatches li { --ring: var(--accent); --gap: var(--surface); --on: var(--text); }
+  .swatches button:focus-visible { outline-color: var(--ring); outline-offset: 5px; }
+  .swatches button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--gap), 0 0 0 4px var(--on); }
+  .swatches button:hover { transform: scale(1.12); }
+  .swatches span { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--wip); }
+
+  .layers { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+  .layers li { padding-left: 1rem; border-left: 4px solid var(--text); font-size: 0.9375rem; line-height: 1.45; }
+  .layers b { display: block; font-family: var(--font-mono); color: var(--text); font-size: 1.0625rem; }
+  .layers .l1 { border-color: var(--accent); }
+  .layers .l2 { border-color: var(--works); }
+  .layers .l3 { border-color: var(--partial); }
+
+  /* ---- panels ---- */
+  .stack { display: grid; gap: clamp(1rem, 2vw, 1.5rem); padding-top: clamp(2rem, 6vw, 5rem); }
+  .stack > section:not(.panel, .trio) { padding-top: clamp(2.5rem, 6vw, 5rem); }
+
+  /* One phone frame for every screenshot: a bezel in the page's deep
+     background, and the accent outline of the logo. */
   .frame {
-    --bezel: 6px;
+    --bezel: 7px;
     display: block; width: 100%; height: auto; aspect-ratio: 720 / 1560;
-    border: var(--bezel) solid var(--bg-deep); outline: 1px solid var(--border-strong);
-    border-radius: calc(var(--bezel) * 3.4);
-    background: var(--bg-deep);
+    border: var(--bezel) solid var(--bg-deep); outline: 2px solid color-mix(in srgb, var(--accent) 65%, var(--bg-deep));
+    border-radius: calc(var(--bezel) * 4); background: var(--bg-deep);
   }
-  .phone { margin: 0; justify-self: center; width: min(100%, 20rem); }
-  .phone .frame { --bezel: 12px; }
 
-  .block { padding-top: clamp(3rem, 7vw, 5rem); }
-  .head { display: grid; gap: 0.75rem; margin-bottom: 2rem; }
-  .head p { margin: 0; color: var(--text-2); max-width: 70ch; }
+  .feature { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 0.95fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; padding-block: 0; overflow: clip; }
+  .feature h2 { font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); margin-bottom: 1rem; }
+  .feature .peek { height: 27rem; margin-top: 3rem; }
+  .peek { overflow: clip; overflow-clip-margin: 4px; display: grid; justify-items: center; align-items: start; }
+  .peek .frame { width: min(100%, 17rem); --bezel: 9px; transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .features { list-style: none; margin: 0; padding: 2rem 0; display: grid; gap: 1.1rem; }
+  .features li { display: grid; grid-template-columns: 2.75rem 1fr; gap: 0.9rem; align-items: center; color: var(--text); line-height: 1.35; }
+  .features svg { width: 2.75rem; height: 2.75rem; padding: 0.6rem; border-radius: 0.9rem; background: var(--surface-2); }
+  .features path { fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
 
+  .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 1.5rem); }
+  .card { padding-bottom: 0; text-align: center; overflow: clip; }
+  .card h3 { font-size: 1.3125rem; margin-bottom: 0.5rem; }
+  .card p { margin: 0 auto 1.75rem; max-width: 28ch; }
+  .card .peek { height: 23rem; }
+  .card:hover .frame { transform: translateY(-1rem); }
+  .card:nth-child(2) { transition-delay: 0.1s; }
+  .card:nth-child(3) { transition-delay: 0.2s; }
+
+  .head { margin-bottom: 1.75rem; }
+  .head h2, .reel-head h2 { font-size: clamp(1.75rem, 1.2rem + 2.4vw, 3rem); margin-bottom: 0.75rem; }
+  .head p:last-child, .reel-head p { margin: 0; }
+  .key { display: inline-flex; align-items: center; gap: 0.4em; margin-inline: 0.35em 0.55em; white-space: nowrap; }
+
+  /* ---- every screen: a strip to swipe ---- */
+  .reel { padding-top: clamp(3.5rem, 8vw, 7rem); }
   .gallery {
-    list-style: none; margin: 0; padding: 0;
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr)); gap: clamp(1rem, 2.5vw, 1.75rem);
+    list-style: none; margin: 0; display: flex; gap: clamp(1rem, 2vw, 1.75rem); overflow-x: auto; scroll-snap-type: x proximity;
+    padding: 2.25rem max(var(--gutter), calc((100vw - var(--page)) / 2 + var(--gutter))) 1.5rem;
+    scrollbar-color: var(--border-strong) transparent;
   }
+  .gallery li { flex: 0 0 clamp(10.5rem, 19vw, 14rem); scroll-snap-align: center; }
   .gallery figure { margin: 0; }
-  .shot { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 1.25rem; }
-  .shot:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-  .shot:hover .frame { outline-color: var(--accent); }
-  .gallery figcaption { font-size: 0.875rem; color: var(--muted); margin-top: 0.6rem; }
+  .shot { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 1.6rem; transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .gallery li:nth-child(odd) .shot { transform: rotate(-1.6deg); }
+  .gallery li:nth-child(even) .shot { transform: translateY(0.9rem) rotate(1.4deg); }
+  .gallery li .shot:is(:hover, :focus-visible) { transform: translateY(-0.6rem) rotate(0) scale(1.03); }
+  .shot:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; }
+  .gallery figcaption { font-size: 0.875rem; color: var(--muted); margin-top: 1.6rem; text-align: center; }
 
   .lightbox {
-    border: 1px solid var(--border-strong); border-radius: 1rem; padding: 1rem;
+    border: 1px solid var(--border-strong); border-radius: var(--round); padding: 1rem;
     background: var(--surface); color: var(--text); max-width: min(92vw, 30rem); max-height: 96vh;
   }
-  .lightbox::backdrop { background: color-mix(in srgb, var(--bg-deep) 85%, transparent); }
+  .lightbox::backdrop { background: color-mix(in srgb, var(--bg-deep) 85%, transparent); backdrop-filter: blur(6px); }
   .lightbox figure { margin: 0; display: grid; gap: 0.6rem; justify-items: center; }
   .lightbox .frame { --bezel: 8px; width: auto; max-width: 100%; max-height: calc(96vh - 9rem); }
   .lightbox figcaption { color: var(--text-2); font-size: 0.9375rem; text-align: center; }
   .controls { display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-top: 0.75rem; }
-  .controls .pos { font-family: var(--font-mono); font-size: 0.875rem; color: var(--muted); min-width: 5.5rem; text-align: center; }
+  .controls .pos { font-family: var(--font-mono); font-size: 0.875rem; color: var(--muted); min-width: 5rem; text-align: center; }
   .controls .button { background: transparent; cursor: pointer; padding: 0.55rem 0.9rem; }
-  .controls .button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .controls .close { margin-left: 0.5rem; }
 
-  .how { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 2rem 3rem; margin: 2rem 0 0; }
-  .how dt { font-family: var(--font-mono); font-weight: 600; color: var(--text); margin-bottom: 0.5rem; }
+  .how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 1.5rem); margin: 0; }
+  .how dt { font-family: var(--font-mono); font-weight: 700; font-size: 1.1875rem; line-height: 1.3; color: var(--text); margin-bottom: 0.75rem; }
   .how dd { margin: 0; }
 
-  .key { display: inline-flex; align-items: center; gap: 0.35em; margin-inline: 0.35em 0.15em; white-space: nowrap; }
-  .key .dot { width: 0.55rem; height: 0.55rem; }
+  /* ---- the closing band ---- */
+  .stack > .band {
+    background: var(--accent); color: var(--accent-ink); border-radius: var(--round); margin-top: clamp(4rem, 9vw, 8rem);
+    display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: clamp(1.5rem, 6vw, 5rem); align-items: center;
+    padding: clamp(1.75rem, 5vw, 3.5rem) clamp(1.5rem, 6vw, 5rem);
+  }
+  .band .frame { margin-block: -7rem -5.5rem; transform: rotate(-9deg); --bezel: 10px; outline-color: var(--bg-deep); box-shadow: 0 1.5rem 3rem -1rem rgb(0 0 0 / 0.5); }
+  .band h2 { color: inherit; font-size: clamp(1.9rem, 1.2rem + 3vw, 3.5rem); margin-bottom: 1.25rem; }
+  .band :focus-visible { outline-color: var(--accent-ink); }
+  .band .mark-under path { stroke: var(--accent-ink); }
+  .band .button { border-color: currentColor; color: inherit; }
+  .band .button.solid { background: var(--accent-ink); color: var(--accent); border-color: var(--accent-ink); }
 
-  @media (max-width: 52rem) {
-    .hero { grid-template-columns: 1fr; }
-    .phone { width: min(80%, 18rem); }
+  @media (max-width: 52rem), (max-width: 64rem) and (max-aspect-ratio: 1/1) {
+    .hero .wrap { grid-template-columns: 1fr; }
+    .hero { align-items: start; padding-top: 1.75rem; }
+    .cluster { margin-top: 1rem; }
+    .cluster .main { width: 52%; }
+    .cluster .side { width: 34%; }
+    .is-3d .cluster { height: 44svh; overflow: clip; align-items: start; }
+    .hero .actions { margin-top: 1.4rem; }
+    .step:not(.hero) .wrap { grid-template-columns: 1fr 7rem; gap: 1rem; }
+    .is-3d .copy { width: 100%; padding: 1.15rem 1.25rem; }
+    .is-3d .copy p:not(.eyebrow) { font-size: 0.9375rem; line-height: 1.5; }
+    .is-3d .copy h2 { font-size: 1.5rem; margin-bottom: 0.6rem; }
+    .is-3d .step:not(.hero) .wrap { bottom: 0.75rem; }
+    .swatches { gap: 0.45rem; }
+    .swatches button { width: 2.4rem; height: 2.4rem; }
+    .is-3d .layers { gap: 0.5rem; }
+    .layers li { font-size: 0.875rem; }
+    .layers b { font-size: 1rem; }
+
+    .feature { grid-template-columns: 1fr; padding-top: 1.75rem; gap: 1rem; }
+    .feature .peek { order: 3; height: 21rem; margin-top: 0; }
+    .features { padding: 0.5rem 0 1rem; }
+    .trio, .how { grid-template-columns: 1fr; }
+    .card .peek { height: 19rem; }
+    .gallery li { flex-basis: 11rem; }
+    .stack > .band { grid-template-columns: 1fr; padding-top: 0; }
+    .band .frame { width: 9.5rem; margin: -4rem auto 0.5rem; }
   }
 </style>

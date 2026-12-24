@@ -34,18 +34,21 @@ for i, name in enumerate(THEMES):
     ink = "#000000" if light else "#ffffff"
     fg = c.get("bright_foreground", c["foreground"]) if not light else c["foreground"]
     surface = mix(bg, ink, 0.035 if light else 0.04)
+    # Text sits on the page, on panels (surface) and on table heads (surface-2)
+    surface2 = mix(bg, ink, 0.07)
+    accent = readable(readable(c["accent"], bg, ink, 4.5), surface, ink, 4.5)
     tok = {
         "bg": bg,
         "bg-deep": mix(bg, "#000000", 0.04 if light else 0.25),
         "surface": surface,
-        "surface-2": mix(bg, ink, 0.07),
+        "surface-2": surface2,
         "border": mix(bg, ink, 0.12),
         "border-strong": mix(bg, ink, 0.24),
         "text": readable(fg, bg, ink, 7),
         "text-2": readable(c["foreground"], bg, ink, 5.5),
-        "muted": readable(mix(c["foreground"], bg, 0.35), bg, ink, 4.6),
-        "accent": readable(c["accent"], bg, ink, 4.5),
-        "accent-ink": "#ffffff" if lum(c["accent"]) < 0.3 else "#0c0e10",
+        "muted": readable(readable(mix(c["foreground"], bg, 0.35), bg, ink, 4.6), surface2, ink, 4.5),
+        "accent": accent,
+        "accent-ink": "#ffffff" if contrast("#ffffff", accent) >= 4.5 else "#0c0e10",
         "works": readable(c["green"], surface, ink, 4.5),
         "partial": readable(c["yellow"], surface, ink, 4.5),
         "wip": readable(c.get("magenta", c["accent"]), surface, ink, 4.5),

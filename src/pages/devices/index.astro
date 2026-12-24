@@ -52,7 +52,7 @@ import { ordered, subsystems, wanted, shared, inline, STATUS_TEXT, REPO_URL } fr
   </section>
 
   {shared.items.length > 0 && (
-    <section class="wrap shared" aria-labelledby="shared">
+    <section class="wrap shared reveal" aria-labelledby="shared">
       <h2 id="shared">Shared hardware</h2>
       {shared.intro && <p set:html={inline(shared.intro)} />}
       <ul>
@@ -92,12 +92,12 @@ import { ordered, subsystems, wanted, shared, inline, STATUS_TEXT, REPO_URL } fr
     .large { display: none; }
   }
 
-  .scroller { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+  .scroller { overflow-x: auto; background: var(--surface); border-radius: var(--round); }
   .matrix { border-collapse: collapse; width: 100%; font-size: 0.9375rem; }
   .matrix th, .matrix td { padding: 0.6rem 1rem; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
-  .matrix thead th { position: sticky; top: 0; background: var(--surface); vertical-align: bottom; font-family: var(--font-mono); font-weight: 600; }
+  .matrix thead th { position: sticky; top: 0; background: var(--surface-2); vertical-align: bottom; font-family: var(--font-mono); font-weight: 600; }
   .matrix thead th span { display: block; font-weight: 400; font-size: 0.8125rem; color: var(--muted); }
-  .matrix tbody th { font-weight: 500; color: var(--text); position: sticky; left: 0; background: var(--bg); }
+  .matrix tbody th { font-weight: 500; color: var(--text); position: sticky; left: 0; background: var(--surface); }
   .matrix tbody tr:last-child > * { border-bottom: 0; }
 
   .shared { padding-top: clamp(3rem, 7vw, 5rem); }
@@ -107,11 +107,10 @@ import { ordered, subsystems, wanted, shared, inline, STATUS_TEXT, REPO_URL } fr
   .shared li { margin: 0 0 0.75rem; font-size: 0.9375rem; }
   .wanted { padding-top: clamp(3rem, 7vw, 5rem); }
   .wanted h2 { margin-bottom: 1rem; }
-  .wanted ul { list-style: none; padding: 0; margin: 2rem 0 0; border-top: 1px solid var(--border); }
-  .wanted li { display: grid; grid-template-columns: minmax(12rem, 18rem) 1fr; gap: 0.5rem 2rem; padding: 1rem 0; border-bottom: 1px solid var(--border); }
+  .wanted ul { list-style: none; padding: 0; margin: 2rem 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: 1rem; }
+  .wanted li { background: var(--surface); border-radius: 1.25rem; padding: 1.4rem 1.5rem; min-width: 0; overflow-wrap: anywhere; }
   .wanted li p { margin: 0; font-size: 0.9375rem; }
-  .who { display: grid; }
-  .title { color: var(--text); font-weight: 500; }
+  .who { display: grid; margin-bottom: 0.75rem; }
+  .title { color: var(--text); font-family: var(--font-mono); font-weight: 700; font-size: 1.125rem; }
   .soc { color: var(--muted); font-size: 0.875rem; }
-  @media (max-width: 40rem) { .wanted li { grid-template-columns: 1fr; } }
 </style>

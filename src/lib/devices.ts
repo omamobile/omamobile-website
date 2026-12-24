@@ -198,9 +198,9 @@ const WEIGHT: Record<Status, number> = { works: 3, testing: 2, partial: 2, wip: 
 const progress = (d: Device) => parts(d).reduce((n, p) => n + WEIGHT[p.cell.status], 0);
 const brand = (d: Device) => d.title.split(" ")[0]; // "Pixel 7 Pro" is a Pixel, "Samsung Galaxy S20 FE" a Samsung
 
-export function byBrand(list: Device[]): Device[] {
+export function brands(list: Device[]): { name: string; phones: Device[] }[] {
   const best = [...list].sort((a, b) => countStatus(b, "works") - countStatus(a, "works") || progress(b) - progress(a));
-  const brands = [...new Set(best.map(brand))];
-  return brands.flatMap((name) => best.filter((d) => brand(d) === name));
+  return [...new Set(best.map(brand))].map((name) => ({ name, phones: best.filter((d) => brand(d) === name) }));
 }
+export const byBrand = (list: Device[]) => brands(list).flatMap((b) => b.phones);
 export const ordered = byBrand(devices);
