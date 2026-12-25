@@ -1,0 +1,194 @@
+---
+// Install: the ways onto a phone, as they stand. The guided install leads,
+// because it is the only one that does a first install. The desktop app
+// reinstalls, and the browser page checks and writes nothing. Keep each claim to
+// what has run on hardware: docs/INSTALL.md in the main repository, and
+// docs/GO-LIVE.md in the installer's.
+import Base from "../../layouts/Base.astro";
+import { REPO_URL } from "../../lib/devices";
+import { INSTALLER_WEB_ON } from "../../lib/installer-web";
+
+const INSTALLER_REPO = "https://github.com/omamobile/omamobile-installer";
+const GUIDE = `${REPO_URL}/blob/main/docs/INSTALL.md`;
+const needs = [
+  { what: "A Pixel 7 Pro", why: "Its bootloader must be unlockable. Phones sold locked to a carrier often aren't." },
+  { what: "A Linux computer", why: "Omarchy, Arch or another distribution, with about 35 GB free." },
+  { what: "A USB-C cable", why: "One that carries data, not only power." },
+  { what: "About an hour", why: "Most of it is downloads and waiting." },
+];
+---
+<Base title="Install" description="Install Omamobile on a Pixel 7 Pro: what you need, the guided install step by step, and what happens to your phone.">
+  <section class="wrap intro">
+    <h1>Install Omamobile</h1>
+    <p class="lede">
+      One command from a signed release takes you through it. It checks your phone, shows exactly what it will write,
+      and writes nothing until you type the phone's codename.
+    </p>
+    <div class="actions">
+      <a class="button primary" href="#guided">Start the install</a>
+      <a class="button" href="#before">What happens to my phone?</a>
+    </div>
+  </section>
+
+  <div class="wrap stack">
+    <section class="panel" aria-labelledby="need">
+      <h2 id="need">What you need</h2>
+      <ul class="needs">
+        {needs.map((n) => <li><strong>{n.what}</strong>{n.why}</li>)}
+      </ul>
+      <p class="note">Another phone? <a href="/devices">See how far each one has come.</a></p>
+    </section>
+
+    <section class="block" aria-labelledby="before">
+      <div class="head"><h2 id="before">Before you install</h2></div>
+      <dl class="cards">
+        <div class="panel">
+          <dt>It erases the phone</dt>
+          <dd>Unlocking the bootloader erases everything on it, and the install replaces its user data. Back up first.</dd>
+        </div>
+        <div class="panel">
+          <dt>Emergency calls don't work</dt>
+          <dd>
+            You can't reach 911 or 112 from Omamobile yet. Keep another phone for emergencies.
+            {" "}<a href="/devices/cheetah">What works on the Pixel 7 Pro</a>
+          </dd>
+        </div>
+        <div class="panel">
+          <dt>Android stays as your way back</dt>
+          <dd>
+            Stock Android stays on the phone's other slot, and starts with a factory reset. The bootloader, the radio
+            and the phone's calibration are never written. <a href={`${GUIDE}#going-back-to-android`}>Going back</a>
+          </dd>
+        </div>
+        <div class="panel">
+          <dt>Leave the bootloader unlocked</dt>
+          <dd>With Omamobile on the phone, never lock it again. A locked phone refuses to start anything that isn't Google's.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="block" aria-labelledby="guided">
+      <div class="head">
+        <h2 id="guided">The guided install</h2>
+        <p>For a first install or a reinstall. If it stops, run the same command again and it picks up where it left off.</p>
+      </div>
+      <ol class="steps">
+        <li class="panel">
+          <h3>Get the phone ready</h3>
+          <p>
+            Copy off everything you want to keep. In Android's Developer options, check that
+            {" "}<strong>OEM unlocking</strong> can be switched on. If it's greyed out, the phone can't be unlocked.
+          </p>
+          <p>
+            On a first install, both of the phone's system slots also need the same Android build. Do this before you
+            unlock the phone. <a href={`${GUIDE}#the-guided-install`}>How to match the slots</a>
+          </p>
+        </li>
+        <li class="panel">
+          <h3>Download the release</h3>
+          <p>
+            Get the <code>.tar</code> file and its <code>.tar.sha256</code> from the latest release, into one folder.
+            It's about 3 GB.
+          </p>
+          <a class="button" href={`${REPO_URL}/releases/latest`}>Latest release</a>
+          <p class="then">Then check it and unpack it:</p>
+          <pre tabindex="0"><code>sha256sum -c omamobile-cheetah-*.tar.sha256
+tar -xf omamobile-cheetah-*.tar</code></pre>
+        </li>
+        <li class="panel">
+          <h3>Plug in and start</h3>
+          <p>Connect the phone, then run the install from the unpacked folder:</p>
+          <pre tabindex="0"><code>cd omamobile-cheetah-*/
+bash install --guided</code></pre>
+          <p>
+            It walks you through unlocking the phone, writes Omamobile, adds the phone's firmware from Google's own
+            download, and checks that everything started. After matching the slots, add the option the guide gives you.
+          </p>
+        </li>
+      </ol>
+      <p class="note">
+        Rather do each part yourself? <a href={`${GUIDE}#1-unlock-the-bootloader-this-erases-the-phone`}>Install by hand</a>,
+        or <a href={`${REPO_URL}#quick-start`}>build it from source</a>.
+      </p>
+    </section>
+
+    <section class="block" aria-labelledby="other">
+      <div class="head"><h2 id="other">Other tools</h2></div>
+      <div class="cards">
+        <article class="panel tool">
+          <h3>Reinstall with the desktop app</h3>
+          <p>
+            For a Pixel 7 Pro that already runs Omamobile. The app writes the phone, adds its firmware and checks it, in a
+            window instead of a terminal. It can't do a first install yet.
+          </p>
+          <p class="note">Linux on x86_64: a package for Omarchy and Arch, or an AppImage. The app still shows the project's earlier name, Omarchy Mobile.</p>
+          <div class="actions">
+            <a class="button" href={`${INSTALLER_REPO}/releases/latest`}>Download the app</a>
+            <a class="button" href={`${INSTALLER_REPO}/blob/main/docs/INSTALL-APP.md`}>Setup guide</a>
+          </div>
+        </article>
+        {INSTALLER_WEB_ON && (
+          <article class="panel tool">
+            <h3>Check your phone from your browser</h3>
+            <p>
+              Plug the phone in and the page tells you its model, its Android build and whether it's unlocked. It can also
+              download a release and check its signature. It writes nothing to the phone.
+            </p>
+            <p class="note">Works in Chrome, Edge and other Chromium-based browsers.</p>
+            <div class="actions"><a class="button" href="/install/web/">Check your phone</a></div>
+          </article>
+        )}
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .intro { padding-block: clamp(3rem, 7vw, 4.5rem) 0; }
+  .intro h1 { margin-bottom: 1.25rem; }
+  .lede { font-size: clamp(1.0625rem, 1rem + 0.5vw, 1.3125rem); max-width: 46ch; margin: 0; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+
+  .stack { padding-top: clamp(2.5rem, 6vw, 4rem); }
+  .block { padding-top: clamp(3.5rem, 8vw, 6rem); }
+  .head { margin-bottom: 1.75rem; }
+  .head h2 { font-size: clamp(1.75rem, 1.2rem + 2.4vw, 3rem); }
+  .head p { margin: 0.75rem 0 0; }
+  .note { font-size: 0.9375rem; color: var(--muted); margin: 1.5rem 0 0; }
+
+  .needs { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1.5rem 2rem; }
+  .needs strong { display: block; color: var(--text); font-family: var(--font-mono); font-size: 1.0625rem; margin-bottom: 0.35rem; }
+  .needs li { font-size: 0.9375rem; }
+
+  .steps { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; gap: clamp(1rem, 2vw, 1.5rem); }
+  .steps li { counter-increment: step; display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); }
+  .steps li > * { grid-column: 2; justify-self: start; }
+  .steps li::before {
+    content: counter(step); grid-row: 1 / span 9; font: 700 2.75rem/1 var(--font-mono); letter-spacing: -0.04em; color: var(--accent);
+  }
+  .steps h3 { font-size: 1.375rem; margin-bottom: 0.75rem; }
+  .steps li > :last-child { margin-bottom: 0; }
+  .steps .then { margin-top: 1.5rem; }
+  .steps strong { color: var(--text); }
+  pre {
+    margin: 0 0 1.25rem; padding: 1rem 1.25rem; max-width: 100%; width: 40rem; overflow-x: auto;
+    background: var(--bg-deep); border: 1px solid var(--border); border-radius: 0.9rem;
+  }
+  pre code { background: none; padding: 0; font-size: 0.9375rem; line-height: 1.7; color: var(--text); }
+
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 1.5rem); margin: 0; }
+  .cards dt { font-family: var(--font-mono); font-weight: 700; font-size: 1.1875rem; line-height: 1.3; color: var(--text); margin-bottom: 0.75rem; }
+  .cards dd { margin: 0; }
+  .tool { display: flex; flex-direction: column; }
+  .tool h3 { font-size: 1.3125rem; margin-bottom: 0.75rem; }
+  .tool p { margin-bottom: 0; }
+  .tool .note { margin-top: 0.75rem; }
+  .tool .actions { margin-top: auto; padding-top: 1.5rem; }
+
+  @media (max-width: 48rem) {
+    .cards { grid-template-columns: 1fr; }
+    .steps li { grid-template-columns: minmax(0, 1fr); }
+    .steps li > * { grid-column: 1; }
+    .steps li::before { grid-row: auto; font-size: 2rem; margin-bottom: 0.75rem; }
+  }
+</style>
