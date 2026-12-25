@@ -23,7 +23,8 @@ const news = defineCollection({
           id,
           data: {
             title: tag("title") ?? id,
-            summary: tag("summary") ?? "",
+            // One post's summary was split into several values at its semicolons.
+            summary: e.tags.find((t: string[]) => t[0] === "summary")?.slice(1).join(";") ?? "",
             image: tag("image"),
             published: new Date(published * 1000),
             naddr: nip19.naddrEncode({ kind: e.kind, pubkey: e.pubkey, identifier: id, relays: [RELAY] }),

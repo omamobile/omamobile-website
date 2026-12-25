@@ -3,27 +3,30 @@ import "@fontsource-variable/jetbrains-mono";
 import "@fontsource-variable/geist";
 import "../styles/global.css";
 import themes from "../lib/themes.json";
-import { COMMUNITY_URL, REPO_URL } from "../lib/devices";
+import { REPO_URL } from "../lib/devices";
 
 interface Props {
   title?: string;
   description?: string;
   // A draft page, built but kept out of search engines until it is announced
   noindex?: boolean;
+  // A full-width page lays out its own sections
+  wide?: boolean;
 }
 const {
   title,
   noindex = false,
+  wide = false,
   description = "Native Omarchy on your phone: Arch Linux, Hyprland and Omarchy's apps on a mainline Linux kernel, with no Android underneath.",
 } = Astro.props;
-const fullTitle = title ? `${title} · Omarchy Mobile` : "Omarchy Mobile";
+const fullTitle = title ? `${title} · Omamobile` : "Omamobile";
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 const nav = [
   { href: "/devices", label: "Devices" },
-  { href: "/install", label: "Install" },
   { href: "/news", label: "News" },
-  { href: COMMUNITY_URL, label: "Community" },
-  { href: REPO_URL, label: "GitHub" },
+  { label: "Community", soon: true },
+  { href: REPO_URL, label: "GitHub", extra: true },
+  { href: "/install", label: "Install", cta: true },
 ];
 const themeName = (t: string) => t.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
 ---
@@ -39,10 +42,13 @@ const themeName = (t: string) => t.split("-").map((w) => w[0].toUpperCase() + w.
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content={new URL("/og.png", Astro.site)} />
+    <meta property="og:image" content={new URL("/og-omamobile.png", Astro.site)} />
+    <meta name="twitter:image" content={new URL("/og-omamobile.png", Astro.site)} />
+    <meta name="twitter:title" content={fullTitle} />
     <meta property="og:image:width" content="1500" />
     <meta property="og:image:height" content="500" />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="alternate" type="application/rss+xml" title="Omamobile news" href="/rss.xml" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -54,27 +60,29 @@ const themeName = (t: string) => t.split("-").map((w) => w[0].toUpperCase() + w.
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="wrap bar">
-        <a class="wordmark" href="/" aria-label="Omarchy Mobile, home"><span class="mark" aria-hidden="true">om</span>omarchy<span class="sub">mobile</span></a>
+        <a class="wordmark" href="/" aria-label="Omamobile, home"><span class="mark" aria-hidden="true">om</span>oma<span class="sub">mobile</span></a>
         <nav aria-label="Main">
           <ul>
             {nav.map((n) => (
-              <li><a href={n.href} aria-current={path === n.href ? "page" : undefined}>{n.label}</a></li>
+              <li class:list={{ extra: n.soon || n.extra }}>{n.soon
+                ? <span class="nav-soon">{n.label} <small>soon</small></span>
+                : <a class:list={{ cta: n.cta }} href={n.href} aria-current={path === n.href ? "page" : undefined}>{n.label}</a>}</li>
             ))}
           </ul>
         </nav>
       </div>
     </header>
-    <main id="main">
+    <main id="main" class:list={{ inner: !wide }}>
       <slot />
     </main>
     <footer class="site-footer">
       <div class="wrap foot">
         <p>
-          Omarchy Mobile is a community project built on <a href="https://omarchy.org">Omarchy</a>.
-          It isn't an official Omarchy or Basecamp product. Code and site are MIT licensed,
+          Omamobile is an independent community project built on <a href="https://omarchy.org">Omarchy</a>,
+          not an official Omarchy project. Code and site are MIT licensed,
           on <a href={REPO_URL}>GitHub</a>.<br />
           Nostr: <a href="https://njump.me/npub1epdgm26q2wx0ee37q8u692z8w2ngwqepd9fvxy04uml8nz7sx7fs9hkynf">@omamobile.org</a>
-          · Chat: <a href={COMMUNITY_URL}>the community on Armada</a>
+          · Chat: coming soon
         </p>
         <label class="theme">
           <span>Theme</span>
@@ -85,6 +93,16 @@ const themeName = (t: string) => t.split("-").map((w) => w[0].toUpperCase() + w.
       </div>
     </footer>
     <script>
+      // Panels come up as they scroll into view. They are only hidden once this
+      // runs, so the page is whole without it.
+      const items = document.querySelectorAll(".reveal");
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+        const seen = new IntersectionObserver((es) => es.forEach((e) => {
+          if (e.isIntersecting) { e.target.classList.add("is-in"); seen.unobserve(e.target); }
+        }), { rootMargin: "0px 0px -8% 0px" });
+        items.forEach((el) => { el.classList.add("will-reveal"); seen.observe(el); });
+      }
+
       const sel = document.getElementById("theme-picker") as HTMLSelectElement;
       sel.value = document.documentElement.dataset.theme || "tokyo-night";
       sel.addEventListener("change", () => {
@@ -96,14 +114,17 @@ const themeName = (t: string) => t.split("-").map((w) => w[0].toUpperCase() + w.
 </html>
 
 <style>
-  .site-header { border-bottom: 1px solid var(--border); }
-  .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4rem; flex-wrap: wrap; }
+  .site-header {
+    position: sticky; top: 0; z-index: 5; border-bottom: 1px solid var(--border);
+    background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(14px);
+  }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4.5rem; }
   .wordmark {
     font-family: var(--font-mono); font-weight: 700; font-size: 1.125rem; letter-spacing: -0.03em;
     color: var(--text); text-decoration: none;
   }
   .wordmark { display: inline-flex; align-items: center; }
-  .wordmark .sub { color: var(--accent); margin-left: 0.4ch; font-weight: 500; }
+  .wordmark .sub { color: var(--accent); font-weight: 500; }
   /* The logo: a phone outline around "om", as on the project's Nostr profile. */
   .mark {
     display: inline-grid; place-items: center; position: relative;
@@ -115,9 +136,23 @@ const themeName = (t: string) => t.split("-").map((w) => w[0].toUpperCase() + w.
     content: ""; position: absolute; top: 0.17rem; left: 50%; transform: translateX(-50%);
     width: 0.24rem; height: 0.08rem; border-radius: 1px; background: var(--accent);
   }
-  nav ul { list-style: none; display: flex; gap: clamp(0.75rem, 3vw, 1.75rem); margin: 0; padding: 0; flex-wrap: wrap; }
+  nav ul { list-style: none; display: flex; gap: clamp(0.75rem, 3vw, 1.75rem); margin: 0; padding: 0; align-items: center; }
   nav a { font-family: var(--font-mono); font-size: 0.9375rem; color: var(--text-2); text-decoration: none; }
+  .nav-soon { font-family: var(--font-mono); font-size: 0.9375rem; color: var(--text-3, var(--text-2)); opacity: 0.7; cursor: default; }
+  .nav-soon small { font-size: 0.7rem; }
   nav a:hover, nav a[aria-current="page"] { color: var(--text); text-decoration: underline; text-decoration-color: var(--accent); }
+
+  nav a.cta { background: var(--accent); color: var(--accent-ink); font-weight: 700; padding: 0.55rem 1.1rem; border-radius: 99px; display: inline-block; }
+  nav a.cta:hover { color: var(--accent-ink); text-decoration: none; filter: brightness(1.08); }
+  @media (max-width: 58rem) { nav .extra { display: none; } }
+  @media (max-width: 52rem) {
+    nav ul { gap: 0.8rem; }
+    nav a { font-size: 0.875rem; }
+    nav a.cta { padding: 0.45rem 0.8rem; }
+    .mark { margin-right: 0.5rem; }
+    .bar { gap: 0.5rem; }
+  }
+  @media (max-width: 23rem) { .wordmark { font-size: 0; } } /* the logo alone */
 
   .site-footer { border-top: 1px solid var(--border); margin-top: 6rem; font-size: 0.875rem; color: var(--muted); }
   .foot { display: flex; justify-content: space-between; align-items: flex-start; gap: 2rem; padding-block: 2rem; flex-wrap: wrap; }

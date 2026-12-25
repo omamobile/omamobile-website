@@ -1,12 +1,12 @@
 # The web installer on omamobile.org
 
-How the installer's web page ([derekross/omamobile-installer](https://github.com/derekross/omamobile-installer), `web/`) reaches the site at `/install/web/app/`, with the draft page `/install/web/` in front of it. Everything here is **off** as committed. Turning it on is the maintainer's decision, after the installer repository's go-live checklist (`docs/GO-LIVE.md` there).
+How the installer's web page ([omamobile/omamobile-installer](https://github.com/omamobile/omamobile-installer), `web/`) reaches the site at `/install/web/app/`, with the page `/install/web/` in front of it. Everything here is **off** as committed. Turning it on is the maintainer's decision, after the installer repository's go-live checklist (`docs/GO-LIVE.md` there).
 
 There are two independent pieces, and both must be on for the installer to reach a phone:
 
 | Piece | Where | Who changes it | Off means |
 | --- | --- | --- | --- |
-| The files and the draft page | `installer-web.env` in this repository (`INSTALLER_WEB=on`, a tag, a SHA-256), read by the deploy | The maintainer, in a reviewed pull request | No `/install/web/` page, nothing under `/install/web/app/`; the site is as before |
+| The files and the page | `installer-web.env` in this repository (`INSTALLER_WEB=on`, a tag, a SHA-256), read by the deploy | The maintainer, in a reviewed pull request | No `/install/web/` page, nothing under `/install/web/app/`; the site is as before |
 | The header, `Permissions-Policy: usb=(self)` on `/install/web/app/` only | The server's nginx (`deploy/nginx/` here is the change, prepared) | The maintainer, by hand on the server with sudo | The page, if deployed, loads but the browser refuses it WebUSB: it cannot reach a phone |
 
 Each fails closed without the other: files without the header are a page that can't see USB devices; the header without files is a path that answers 404.
@@ -51,7 +51,7 @@ Then, from any computer:
 ```sh
 curl -sI https://omamobile.org/install/web/app/ | grep -i permissions-policy    # usb=(self), or a 404 before the files are deployed
 curl -sI https://omamobile.org/ | grep -i permissions-policy                    # still usb=()
-curl -sI https://omamobile.org/install/web/ | grep -i permissions-policy        # still usb=(): the draft page itself gets no USB
+curl -sI https://omamobile.org/install/web/ | grep -i permissions-policy        # still usb=(): the page itself gets no USB
 ```
 
 **Rollback:** restore the `.bak` file, `nginx -t`, verified reload. The snippet file can stay; nothing else includes it.

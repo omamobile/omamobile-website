@@ -14,7 +14,7 @@ set -euo pipefail
 
 here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 conf=$here/installer-web.env
-REPO=derekross/omamobile-installer
+REPO=omamobile/omamobile-installer
 
 die() { echo "installer-web: $*" >&2; exit 1; }
 

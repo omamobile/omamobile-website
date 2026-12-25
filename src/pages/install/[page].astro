@@ -1,12 +1,12 @@
 ---
 // The web installer's page: what it is, what it does today, and where it
-// runs. Linked from /install/ (go-live switch 5), and indexed.
+// runs. Linked from /install/, and indexed.
 //
 // Built only with the switch in installer-web.env on (INSTALLER_WEB=on): with
 // it off, as committed, getStaticPaths names no page and /install/web/ does
 // not exist on the site. The route is a parameter for that reason alone.
 //
-// The installer itself is a separate build, from derekross/omamobile-installer
+// The installer itself is a separate build, from omamobile/omamobile-installer
 // (`web/build.sh`, its web/dist directory), served at /install/web/app/: the
 // deploy fetches one tagged release's asset, checked against the SHA-256 in
 // installer-web.env (scripts/installer-web.sh). Before it can talk to a phone
@@ -24,19 +24,19 @@ export function getStaticPaths() {
   return INSTALLER_WEB_ON ? [{ params: { page: "web" } }] : [];
 }
 
-const INSTALLER_REPO = "https://github.com/derekross/omamobile-installer";
+const INSTALLER_REPO = "https://github.com/omamobile/omamobile-installer";
 const APP = "/install/web/app/";
 // The phones with a published release: the release server's own list
 // (the installer's DEVICES); named here by the device data's title
 const released = ["cheetah"].map((c) => devices.find((d) => d.codename === c)?.title ?? c);
 ---
-<Base title="Check your phone from your browser" description="Omarchy Mobile's installer in a browser tab: it checks your phone, downloads the release and checks its signature, and shows exactly what an install writes. Installing from the browser is coming.">
+<Base title="Check your phone from your browser" description="Omamobile's installer in a browser tab: it checks your phone, downloads the release and checks its signature, and shows exactly what an install would write.">
   <section class="wrap intro">
     <h1>Check your phone from your browser</h1>
     <p class="lede">
-      Plug your phone in, open the page, and follow the steps. The page talks to the phone over USB, downloads
-      the latest Omarchy Mobile release and checks it against the release key, and shows you exactly what an install
-      would write. Today it checks; installing from the browser is coming.
+      Plug your phone in, open the page, and follow the steps. It talks to the phone over USB, downloads the latest
+      Omamobile release and checks it against the release key, and shows you what an install would write. It writes
+      nothing to the phone.
     </p>
     <p><a class="button primary" href={APP}>Check your phone</a></p>
   </section>
@@ -51,14 +51,13 @@ const released = ["cheetah"].map((c) => devices.find((d) => d.codename === c)?.t
     <p>
       <strong>It doesn't write to the phone yet.</strong> The write path is built and tested against a pretend phone, and
       it comes to this page after an attended run in a real browser on a real phone. Until then, install with the
-      <a href="/install/#start">desktop app</a> (reinstalls) or the
-      <a href="/install/#advanced">command line</a>.
+      <a href="/install/#guided">guided install</a>.
     </p>
     <p>Today it has releases for: {released.join(", ")}.</p>
     <p>
-      On the Pixel 7 Pro the page stops after checking the phone: the bootloader reports the version of only one of its
-      two bootloader copies, and the page can't confirm that the other matches. The command-line installer asks you to
-      confirm it instead.
+      On a Pixel 7 Pro that still runs Android, the page stops after checking the phone: the bootloader reports the
+      version of only one of its two copies, and the page can't confirm that the other matches. The guided install
+      lets you confirm it instead. On a phone that already runs Omamobile, the page goes on to the dry run.
     </p>
   </section>
 
@@ -90,7 +89,7 @@ const released = ["cheetah"].map((c) => devices.find((d) => d.codename === c)?.t
     <ul class="plain">
       <li>The phone, with its bootloader unlocked (the installer shows how, but never unlocks it for you).</li>
       <li>A USB cable, and about 4 GB of free disk space for the download.</li>
-      <li>Google's factory image for your phone's Android build, saved from Google's page. The installer tells you which file; Omarchy Mobile never hosts Google's files.</li>
+      <li>Google's factory image for your phone's Android build, saved from Google's page. The installer tells you which file; Omamobile never hosts Google's files.</li>
     </ul>
     <p>
       The installer is open source: <a href={INSTALLER_REPO}>omamobile-installer</a>. It runs entirely in your browser;

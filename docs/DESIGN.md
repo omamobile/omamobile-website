@@ -4,17 +4,19 @@ Status (2026-10-26): the landing page, devices and news are live at omamobile.or
 
 ## Stack
 
-- **Astro, static output.** Omarchy's own site uses Astro, and it lets the content collections load the main repository's Markdown directly. The site ships no client JavaScript except the theme switcher and, later, the installer.
-- **Content comes from the main repository.** The build reads a pinned checkout of `derekross/omarchy-mobile`: `docs/DEVICES.md` becomes validated device data, and the docs pages come from its Markdown. Every status on the site therefore matches the repository, and a status the data contradicts fails the build.
+- **Astro, static output.** Omarchy's own site uses Astro, and it lets the content collections load the main repository's Markdown directly. The site works without client JavaScript. What it ships: the theme switcher, the screenshot lightbox, the panels' reveal, the homepage's 3D phone and, later, the installer.
+- **Content comes from the main repository.** The build reads a pinned checkout of `omamobile/omamobile`: `docs/DEVICES.md` becomes validated device data, and the docs pages come from its Markdown. Every status on the site therefore matches the repository, and a status the data contradicts fails the build.
 - **Hosting:** nginx with Let's Encrypt on the maintainer's VPS. GitHub Actions builds and rsyncs `dist/` on every push to `main` and every six hours.
 
 ## Look
 
 - **Omarchy's themes, switchable.** `scripts/gen-themes.py` turns twelve of Omarchy's theme palettes (`colors.toml`) into the site's colour tokens, with contrast raised where a palette's text would be too faint. Tokyo Night is the default, and the footer has a theme picker, as on omarchy.org. The accent is each theme's own accent: blue on Tokyo Night, as on the phone, rather than omarchy.org's green, so the two sites look related, not the same.
 - **Omarchy's type:** JetBrains Mono for headings, navigation and status; Geist for body text (both OFL, self-hosted through Fontsource).
-- **One bold element:** a real screenshot of the phone in the hero. Everything else is quiet: ruled lists, not cards; left-aligned.
+- **The phone is the show.** The homepage opens on a 3D phone that stays pinned while you scroll: it unlocks, changes theme, opens a terminal, and comes apart into the layers it runs (`src/scripts/story.ts`, three.js). The model is built in code, and its screens are the real screenshots. Its frame, the pixels behind it and the layers take the current theme's colours.
+- **3D is an extra.** three.js loads after the first picture. With reduced motion or without WebGL the same copy shows beside plain screenshots. The scene stops rendering when it is off screen.
+- **Large rounded panels** on the page's background group what belongs together, on every page.
 - **Status colours mean status:** green works, yellow partial or testing, violet in progress, a hollow dot not yet.
-- Omarchy's look: its themes, fonts and logo files, with attribution. Omarchy is MIT, so reusing its code and assets is covered. MIT grants no trademark rights, so the site says "Omarchy Mobile is a community project built on Omarchy", links back, and never presents itself as an official Basecamp product.
+- Omarchy's look: its themes, fonts and logo files, with attribution. Omarchy is MIT, so reusing its code and assets is covered. MIT grants no trademark rights, so the site says "Omamobile is an independent community project built on Omarchy", links back, and never presents itself as an official Basecamp product.
 - Real screenshots and photos from the phones, each scrubbed for identifiers: SSIDs, Bluetooth device names, notification contents, account names and serial numbers.
 
 ## News
