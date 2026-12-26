@@ -25,6 +25,7 @@ ${ordered.map((d) => {
 ## Documentation
 
 - [Compare every phone](${url("/devices/")}): the status of each part on each phone, and the phones the project would like to support
+- [Install](${url("/install/")}): the ways to install it, what each one needs, and what happens to the phone
 - [Install guide](${doc("docs/INSTALL.md")}): how to install it, and the way back to stock Android
 - [Device status source](${doc("docs/DEVICES.md")}): the file every score on this site is built from
 - [Roadmap](${doc("docs/ROADMAP.md")}): what is still missing and the order it is planned in
