@@ -23,6 +23,7 @@ const fullTitle = title ? `${title} · Omamobile` : "Omamobile";
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 const nav = [
   { href: "/devices", label: "Devices" },
+  { href: "/download", label: "Download", extra: true },
   { href: "/news", label: "News" },
   { label: "Community", soon: true },
   { href: REPO_URL, label: "GitHub", extra: true },
