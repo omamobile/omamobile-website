@@ -1,0 +1,65 @@
+---
+// Download: only phones with a finished release, from the release server.
+import Base from "../layouts/Base.astro";
+import { REPO_URL, score } from "../lib/devices";
+import { loadReleases, size, RELEASES_URL } from "../lib/releases";
+
+const releases = await loadReleases();
+---
+<Base title="Download" description="Download Omamobile: signed releases for the phones that have one, with their checksums.">
+  <section class="wrap intro">
+    <h1>Download</h1>
+    <p class="lede">Finished, signed releases, one per phone. Each holds the installer and the whole system.</p>
+  </section>
+
+  <div class="wrap stack">
+    {releases.length === 0 && <p class="panel">No release is out right now.</p>}
+    {releases.map(({ device, release }) => (
+      <section class="panel release" aria-labelledby={`r-${device.codename}`}>
+        <div class="title">
+          <h2 id={`r-${device.codename}`}>{device.title}</h2>
+          <span class="label">{release.label}</span>
+        </div>
+        <p class="meta">Version {release.version} · {size(release.size)} · <a href={`/devices/${device.codename}`}>{score(device).works}</a></p>
+        <div class="actions">
+          <a class="button primary" href={release.url}>Download for {device.title}</a>
+          <a class="button" href={`${release.url}.sha256`}>Checksum file</a>
+          <a class="button" href="/install#guided">How to install it</a>
+        </div>
+        <dl>
+          <dt>File</dt><dd><code>{release.file}</code></dd>
+          <dt>SHA-256</dt><dd><code>{release.sha256}</code></dd>
+        </dl>
+        <p class="note">
+          <a href={`${release.url}.sha256.sig`}>Signature</a> · <a href={`${RELEASES_URL}/${device.codename}/`}>All files and earlier versions</a>{" "}
+          · <a href={`${REPO_URL}/releases`}>Release notes</a>
+        </p>
+      </section>
+    ))}
+
+    <section class="other" aria-labelledby="other">
+      <h2 id="other">Another phone?</h2>
+      <p>It has no finished release yet, but you may be able to build and install it yourself.</p>
+      <div class="actions"><a class="button" href="/install#phones">Find your phone</a></div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .intro { padding-block: clamp(3rem, 7vw, 4.5rem) 0; }
+  .intro h1 { margin-bottom: 1.25rem; }
+  .lede { font-size: clamp(1.0625rem, 1rem + 0.5vw, 1.3125rem); max-width: 46ch; margin: 0; }
+  .stack { padding-top: clamp(2.5rem, 6vw, 4rem); display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1rem, 2vw, 1.5rem); }
+  .title { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+  .title h2 { font-size: clamp(1.75rem, 1.2rem + 2.4vw, 3rem); }
+  .label { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--partial); border: 1px solid currentColor; border-radius: 99px; padding: 0.15rem 0.75rem; }
+  .meta { margin: 1rem 0 0; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
+  dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.5rem 1.25rem; margin: 2rem 0 0; font-size: 0.9375rem; }
+  dt { color: var(--muted); }
+  dd { margin: 0; overflow-wrap: anywhere; }
+  .note { font-size: 0.9375rem; color: var(--muted); margin: 1.5rem 0 0; }
+  .other { padding-top: clamp(2.5rem, 6vw, 4rem); }
+  .other p { margin: 0.75rem 0 0; }
+  @media (max-width: 30rem) { dl { grid-template-columns: minmax(0, 1fr); gap: 0.25rem; } dt:not(:first-child) { margin-top: 0.75rem; } }
+</style>

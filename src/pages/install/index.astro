@@ -1,42 +1,87 @@
 ---
-// Install: the ways onto a phone, as they stand. The guided install leads,
-// because it is the only one that does a first install. The desktop app
+// Install: which phones, and the ways onto one, as they stand. Which phone is in
+// which group comes from data: the release server, and the main repository's
+// device descriptors. The guided install installs a release; other phones the
+// installer accepts are built from source. The desktop app
 // reinstalls, and the browser page checks and writes nothing. Keep each claim to
 // what has run on hardware: docs/INSTALL.md in the main repository, and
 // docs/GO-LIVE.md in the installer's.
 import Base from "../../layouts/Base.astro";
-import { REPO_URL } from "../../lib/devices";
+import { REPO_URL, ordered, score, STATUS_TEXT } from "../../lib/devices";
+import { loadReleases } from "../../lib/releases";
+import { installerAccepts } from "../../lib/descriptors";
 import { INSTALLER_WEB_ON } from "../../lib/installer-web";
 
 const INSTALLER_REPO = "https://github.com/omamobile/omamobile-installer";
 const GUIDE = `${REPO_URL}/blob/main/docs/INSTALL.md`;
+const released = new Set((await loadReleases()).map((r) => r.device.codename));
+const ready = ordered.filter((d) => released.has(d.codename));
+const source = ordered.filter((d) => !released.has(d.codename) && installerAccepts(d.codename));
+const early = ordered.filter((d) => !released.has(d.codename) && !installerAccepts(d.codename));
 const needs = [
-  { what: "A Pixel 7 Pro", why: "Its bootloader must be unlockable. Phones sold locked to a carrier often aren't." },
+  { what: ready.length === 1 ? `A ${ready[0].title}` : "A phone with a release", why: "Its bootloader must be unlockable. Phones sold locked to a carrier often aren't." },
   { what: "A Linux computer", why: "Omarchy, Arch or another distribution, with about 35 GB free." },
   { what: "A USB-C cable", why: "One that carries data, not only power." },
   { what: "About an hour", why: "Most of it is downloads and waiting." },
 ];
 ---
-<Base title="Install" description="Install Omamobile on a Pixel 7 Pro: what you need, the guided install step by step, and what happens to your phone.">
+<Base title="Install" description="Install Omamobile: which phones have a finished release, which you can build for yourself, and what happens to your phone.">
   <section class="wrap intro">
     <h1>Install Omamobile</h1>
     <p class="lede">
-      One command from a signed release takes you through it. It checks your phone, shows exactly what it will write,
-      and writes nothing until you type the phone's codename.
+      How you install depends on your phone. Some have a finished release to download. For others, you build it yourself.
     </p>
     <div class="actions">
-      <a class="button primary" href="#guided">Start the install</a>
+      <a class="button primary" href="#phones">Find your phone</a>
       <a class="button" href="#before">What happens to my phone?</a>
     </div>
   </section>
 
   <div class="wrap stack">
-    <section class="panel" aria-labelledby="need">
-      <h2 id="need">What you need</h2>
+    <section aria-labelledby="phones">
+      <div class="head"><h2 id="phones">Which phone do you have?</h2></div>
+      <div class="ways">
+        {ready.length > 0 && (
+          <div class="panel way">
+            <h3>Ready to install</h3>
+            <p>A finished, signed release. One command takes you through it.</p>
+            <ul class="phones">
+              {ready.map((d) => (
+                <li><a href={`/devices/${d.codename}`}>{d.title}</a><span>{score(d).works}</span></li>
+              ))}
+            </ul>
+            <div class="actions">
+              <a class="button primary" href="#guided">Install it</a>
+              <a class="button" href="/download">Download</a>
+            </div>
+          </div>
+        )}
+        <div class="panel way">
+          <h3>Build it yourself</h3>
+          <p>No release yet. The installer accepts these phones, but you build the system first. For experienced people.</p>
+          <ul class="phones">
+            {source.map((d) => (
+              <li><a href={`/devices/${d.codename}`}>{d.title}</a><span>{score(d).works}</span></li>
+            ))}
+          </ul>
+          <div class="actions"><a class="button" href="#source">How to build it</a></div>
+        </div>
+      </div>
+      <div class="early">
+        <h3>Not installable yet</h3>
+        <p>
+          The installer doesn't support these. Developers are still getting Linux running on them:
+          {" "}{early.map((d, i) => <>{i > 0 && ", "}<a href={`/devices/${d.codename}`}>{d.title}</a></>)}.
+        </p>
+        <p>Phone not here? See the <a href="/devices#wanted">phones we'd like to support</a>.</p>
+      </div>
+    </section>
+
+    <section class="panel need" aria-labelledby="need">
+      <h2 id="need">What you need for a release</h2>
       <ul class="needs">
         {needs.map((n) => <li><strong>{n.what}</strong>{n.why}</li>)}
       </ul>
-      <p class="note">Another phone? <a href="/devices">See how far each one has come.</a></p>
     </section>
 
     <section class="block" aria-labelledby="before">
@@ -50,7 +95,7 @@ const needs = [
           <dt>Emergency calls don't work</dt>
           <dd>
             You can't reach 911 or 112 from Omamobile yet. Keep another phone for emergencies.
-            {" "}<a href="/devices/cheetah">What works on the Pixel 7 Pro</a>
+            {" "}<a href="/devices">What works on each phone</a>
           </dd>
         </div>
         <div class="panel">
@@ -70,7 +115,10 @@ const needs = [
     <section class="block" aria-labelledby="guided">
       <div class="head">
         <h2 id="guided">The guided install</h2>
-        <p>For a first install or a reinstall. If it stops, run the same command again and it picks up where it left off.</p>
+        <p>
+          For a first install or a reinstall, on a phone with a release. It writes nothing until you type the phone's
+          codename. If it stops, run the same command again and it picks up where it left off.
+        </p>
       </div>
       <ol class="steps">
         <li class="panel">
@@ -87,18 +135,17 @@ const needs = [
         <li class="panel">
           <h3>Download the release</h3>
           <p>
-            Get the <code>.tar</code> file and its <code>.tar.sha256</code> from the latest release, into one folder.
-            It's about 3 GB.
+            Get your phone's release and its checksum file from the Download page, into one folder. It's about 3 GB.
           </p>
-          <a class="button" href={`${REPO_URL}/releases/latest`}>Latest release</a>
+          <a class="button" href="/download">Download page</a>
           <p class="then">Then check it and unpack it:</p>
-          <pre tabindex="0"><code>sha256sum -c omamobile-cheetah-*.tar.sha256
-tar -xf omamobile-cheetah-*.tar</code></pre>
+          <pre tabindex="0"><code>sha256sum -c omamobile-*.tar.sha256
+tar -xf omamobile-*.tar</code></pre>
         </li>
         <li class="panel">
           <h3>Plug in and start</h3>
           <p>Connect the phone, then run the install from the unpacked folder:</p>
-          <pre tabindex="0"><code>cd omamobile-cheetah-*/
+          <pre tabindex="0"><code>cd omamobile-*/
 bash install --guided</code></pre>
           <p>
             It walks you through unlocking the phone, writes Omamobile, adds the phone's firmware from Google's own
@@ -107,9 +154,47 @@ bash install --guided</code></pre>
         </li>
       </ol>
       <p class="note">
-        Rather do each part yourself? <a href={`${GUIDE}#1-unlock-the-bootloader-this-erases-the-phone`}>Install by hand</a>,
-        or <a href={`${REPO_URL}#quick-start`}>build it from source</a>.
+        Rather do each part yourself? <a href={`${GUIDE}#1-unlock-the-bootloader-this-erases-the-phone`}>Install by hand</a>.
       </p>
+    </section>
+
+    <section class="block" aria-labelledby="source">
+      <div class="head">
+        <h2 id="source">Build it yourself</h2>
+        <p>
+          Do this only if you're used to building kernels and can bring a phone back over fastboot. Each port is at its
+          own stage, and some need a kernel or packages that aren't published yet.
+        </p>
+      </div>
+      <ol class="steps">
+        <li class="panel">
+          <h3>Read your phone's notes</h3>
+          <p>They say what has run on a real phone, which kernel it needs, and what went wrong on the way.</p>
+          <ul class="ports">
+            {source.map((d) => (
+              <li>
+                <a href={`${REPO_URL}/blob/main/device/${d.codename}/NOTES.md`}>{d.title} notes</a>
+                <span class={`status s-${d.cells.Boot.status}`}>Startup: {STATUS_TEXT[d.cells.Boot.status].toLowerCase()}</span>
+              </li>
+            ))}
+          </ul>
+        </li>
+        <li class="panel">
+          <h3>Learn the safety rules</h3>
+          <p>
+            They keep Android on the phone as your way back, and say what must never be written.
+            {" "}<a href={`${REPO_URL}/blob/main/CONTRIBUTING.md#3-the-safety-model-read-this-first`}>The safety model</a>
+          </p>
+        </li>
+        <li class="panel">
+          <h3>Build, then do a dry run</h3>
+          <p>
+            Build the kernel, the packages and the system image for your phone's codename, then run the installer with
+            {" "}<code>--dry-run</code> first. It shows every write without making one.
+            {" "}<a href={`${REPO_URL}/blob/main/CONTRIBUTING.md#4-the-development-loop`}>The build steps</a>
+          </p>
+        </li>
+      </ol>
     </section>
 
     <section class="block" aria-labelledby="other">
@@ -160,18 +245,32 @@ bash install --guided</code></pre>
   .head p { margin: 0.75rem 0 0; }
   .note { font-size: 0.9375rem; color: var(--muted); margin: 1.5rem 0 0; }
 
+  .ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 1.5rem); }
+  .way { display: flex; flex-direction: column; }
+  .way h3, .early h3 { font-size: 1.375rem; margin-bottom: 0.75rem; }
+  .way p { margin: 0; }
+  .way .actions { margin-top: auto; padding-top: 1.75rem; }
+  .phones, .ports { list-style: none; margin: 1.25rem 0 0; padding: 0; }
+  .phones li, .ports li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.1rem 1rem; margin: 0; padding: 0.55rem 0; border-top: 1px solid var(--border); }
+  .phones a { font-family: var(--font-mono); font-weight: 600; }
+  .phones span { color: var(--muted); font-size: 0.875rem; }
+  .early { margin-top: 2rem; max-width: 75ch; }
+  .early p { margin: 0 0 0.75rem; }
+  .need { margin-top: clamp(3.5rem, 8vw, 6rem); }
+
   .needs { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1.5rem 2rem; }
   .needs strong { display: block; color: var(--text); font-family: var(--font-mono); font-size: 1.0625rem; margin-bottom: 0.35rem; }
   .needs li { font-size: 0.9375rem; }
 
   .steps { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; gap: clamp(1rem, 2vw, 1.5rem); }
-  .steps li { counter-increment: step; display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); }
-  .steps li > * { grid-column: 2; justify-self: start; }
-  .steps li::before {
+  .steps > li { counter-increment: step; display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); }
+  .steps > li > * { grid-column: 2; justify-self: start; }
+  .steps > li::before {
     content: counter(step); grid-row: 1 / span 9; font: 700 2.75rem/1 var(--font-mono); letter-spacing: -0.04em; color: var(--accent);
   }
   .steps h3 { font-size: 1.375rem; margin-bottom: 0.75rem; }
-  .steps li > :last-child { margin-bottom: 0; }
+  .steps > li > .ports { justify-self: stretch; }
+  .steps > li > :last-child { margin-bottom: 0; }
   .steps .then { margin-top: 1.5rem; }
   .steps strong { color: var(--text); }
   pre {
@@ -191,9 +290,9 @@ bash install --guided</code></pre>
   .tool .actions { margin-top: auto; padding-top: 1.5rem; }
 
   @media (max-width: 48rem) {
-    .cards { grid-template-columns: 1fr; }
-    .steps li { grid-template-columns: minmax(0, 1fr); }
-    .steps li > * { grid-column: 1; }
-    .steps li::before { grid-row: auto; font-size: 2rem; margin-bottom: 0.75rem; }
+    .cards, .ways { grid-template-columns: minmax(0, 1fr); }
+    .steps > li { grid-template-columns: minmax(0, 1fr); }
+    .steps > li > * { grid-column: 1; }
+    .steps > li::before { grid-row: auto; font-size: 2rem; margin-bottom: 0.75rem; }
   }
 </style>

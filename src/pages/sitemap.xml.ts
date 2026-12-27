@@ -6,7 +6,7 @@ import { INSTALLER_WEB_ON } from "../lib/installer-web";
 
 export const GET: APIRoute = async ({ site }) => {
   const posts = await getCollection("news");
-  const paths = ["/", "/install/", ...(INSTALLER_WEB_ON ? ["/install/web/"] : []), "/devices/", ...devices.map((d) => `/devices/${d.codename}/`), "/news/", ...posts.map((p) => `/news/${p.id}/`)];
+  const paths = ["/", "/install/", "/download/", ...(INSTALLER_WEB_ON ? ["/install/web/"] : []), "/devices/", ...devices.map((d) => `/devices/${d.codename}/`), "/news/", ...posts.map((p) => `/news/${p.id}/`)];
   const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   const urls = paths.map((p) => `<url><loc>${esc(new URL(p, site).href)}</loc></url>`);
   const xml = `<?xml version="1.0" encoding="UTF-8"?>

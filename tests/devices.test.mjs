@@ -54,3 +54,24 @@ test("phones are grouped by brand, most working parts first", () => {
   );
   assert.deepEqual(byBrand(parseDevices(md).devices).map((d) => d.codename), ["z1", "z2", "a2", "a3", "a1"]);
 });
+
+const { acceptedByInstaller } = await import("../src/lib/descriptors.ts");
+test("a phone counts as installable only by the installer's own rule", () => {
+  const ok = 'BOOT_IMAGES="boot dtbo"\nUFS_RW="boot_b dtbo_b userdata"\n';
+  assert.equal(acceptedByInstaller(ok), true);
+  assert.equal(acceptedByInstaller(`BOOT_METHOD=android-v4\n${ok}`), true);
+  assert.equal(acceptedByInstaller(`BOOT_METHOD=qcom-abl\n${ok}`), false);
+  assert.equal(acceptedByInstaller('BOOT_METHOD=ram-only\nBOOT_IMAGES=""\nUFS_RW=""\n'), false);
+  assert.equal(acceptedByInstaller('BOOT_IMAGES=""\nUFS_RW=""\n'), false);
+});
+
+const { parseLatest } = await import("../src/lib/releases.ts");
+test("a release that isn't what the server should send stops the build", () => {
+  const m = {
+    format: 1, codename: "a", version: "2026.11.24", label: "developer preview", bundle_tar_size: 5, bundle_tar_sha256: "0".repeat(64),
+    bundle_tar: "https://pkgs.omamobile.org/releases/a/2026.11.24/omamobile-a-2026.11.24.tar",
+  };
+  assert.equal(parseLatest(m, "a").file, "omamobile-a-2026.11.24.tar");
+  assert.throws(() => parseLatest(m, "b"), /codename/);
+  assert.throws(() => parseLatest({ ...m, bundle_tar: "https://example.com/x.tar" }, "a"), /bundle_tar/);
+});

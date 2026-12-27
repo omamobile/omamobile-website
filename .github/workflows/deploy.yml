@@ -22,13 +22,17 @@ jobs:
       - name: Checkout the site
         uses: actions/checkout@v4
 
-      # The device pages are built from the main repository's DEVICES.md.
-      - name: Checkout the main repository's docs
+      # The device pages are built from the main repository's DEVICES.md, and the
+      # Install page's phone list from its device descriptors.
+      - name: Checkout the main repository's docs and device descriptors
         uses: actions/checkout@v4
         with:
           repository: omamobile/omamobile
           path: omarchy-mobile
-          sparse-checkout: docs
+          sparse-checkout: |
+            /docs/
+            /device/*/device.conf
+          sparse-checkout-cone-mode: false
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
